@@ -1,5 +1,74 @@
 # MoleShell · 몰쉘
 
-Windows 트레이에 상주하는 PowerShell 및 CMD 탭 터미널입니다. 자주 쓰는 셸이나 SSH 터널 명령을 프로필로 저장하고, 로그인과 앱 실행 또는 외부 이벤트에 맞춰 세션을 시작하고 종료합니다.
+PowerShell과 CMD를 한 창의 탭으로 실행하는 Windows 트레이 터미널입니다. 자주 쓰는 명령을 프로필에 저장하고 로그인, 앱 실행 또는 외부 이벤트에 맞춰 세션을 열고 닫을 수 있습니다.
 
-[Windows 터미널 구현 조사와 설계](docs/architecture.md)
+![몰쉘 시작 화면](docs/home.png)
+
+## 시작하기
+
+1. Windows 10/11 x64에서 `MoleShell-Setup-x64.exe`를 실행합니다. .NET 런타임이 포함되어 있으며 [Microsoft Edge WebView2 런타임](https://developer.microsoft.com/microsoft-edge/webview2/)이 필요합니다. 기본 설치 위치는 `%LOCALAPPDATA%\Programs\MoleShell`입니다.
+2. 시작 메뉴에서 **MoleShell**을 열고 **PowerShell** 또는 **명령 프롬프트**를 누릅니다. 자동 선택은 PowerShell 7을 먼저 찾고, 없으면 Windows PowerShell을 사용합니다. 상단의 펼침 버튼으로 버전을 직접 고를 수도 있습니다.
+3. 창의 닫기 버튼은 몰쉘을 트레이로 숨깁니다. 아이콘을 한 번 누르거나 앱을 다시 실행하면 같은 탭이 열립니다. **탭 닫기**는 해당 셸과 하위 프로그램을 종료합니다. 트레이 아이콘을 우클릭하고 **몰쉘 종료**를 선택하면 모든 세션이 종료됩니다.
+
+| 단축키 | 동작 |
+| --- | --- |
+| Ctrl+Shift+T | 새 PowerShell |
+| Ctrl+Tab / Ctrl+Shift+Tab | 다음 탭 / 이전 탭 |
+| Ctrl+Shift+W | 탭 닫기 |
+| Ctrl+Shift+C / Ctrl+Shift+V | 터미널에서 복사 / 붙여넣기 |
+| Ctrl+, | 설정 |
+
+## SSH 터널을 프로필로 저장하기
+
+**새 프로필 만들기**를 누르고 이름과 셸을 고릅니다. 다음은 로컬 포트 15432에서 `my-server`가 보는 `localhost:5432`까지 연결하는 예입니다. `my-server`를 실제 SSH 설정의 호스트 별칭 또는 `사용자@서버`로 바꾸세요.
+
+```powershell
+ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:15432:localhost:5432 my-server
+```
+
+먼저 터미널에서 직접 실행해 서버 지문과 인증 절차를 확인하세요. 자동으로 연결하려면 키와 SSH 에이전트 등 해당 환경에서 무인 인증이 가능한 구성을 사용하세요. 암호를 입력해야 하면 트레이에서 탭을 열어 입력할 수 있습니다. 프로필 명령은 `%LOCALAPPDATA%\MoleShell\profiles.json`과 직전 저장본 `profiles.json.bak`에 평문으로 저장되므로 암호나 비밀 키를 넣지 마세요.
+
+- **로그인과 함께 실행**하려면 설정에서 **Windows 로그인 시 트레이에서 시작**을 켜고, 프로필의 **몰쉘을 시작할 때 실행**도 켭니다. 첫 옵션은 몰쉘을 실행하고 두 번째 옵션은 해당 세션을 엽니다. 로그인 전에는 실행되지 않습니다.
+- **앱에 연결**하려면 감시할 앱에 `Code.exe` 또는 전체 경로를 지정합니다. 전체 경로를 선택하면 이름이 같은 다른 프로그램을 구분할 수 있습니다. 이미 실행 중인 앱도 감지하며, **해당 앱이 모두 닫히면 세션 종료**를 켜면 마지막 인스턴스가 사라질 때 종료합니다. 같은 Windows 로그인 세션을 약 1초마다 확인하므로 매우 짧은 실행은 놓칠 수 있습니다.
+- **직접 실행**하려면 저장한 프로필을 누릅니다. 프로필의 자동 실행을 꺼도 직접 실행할 수 있습니다. 새 설정은 다음 실행부터 적용되며 기존 셸을 즉시 교체하지 않습니다.
+
+여러 조건이 동시에 맞아도 한 프로필의 실행 중 탭은 하나만 유지합니다. 시간을 정해 종료하지 않습니다. SSH 자체가 끊어지거나 명령이 끝나면 종료 코드가 표시되며 **다시 실행**으로 새 세션을 엽니다. 자동 재연결은 명령에서 별도로 구성해야 합니다. 명령을 비우면 대화형 셸이 열립니다.
+
+[프로필 편집 화면](docs/editor.png) · [탭 화면 예시](docs/terminal.png) · [OpenSSH 포트 전달 옵션](https://man.openbsd.org/ssh.1) · [연결 유지 옵션](https://man.openbsd.org/ssh_config.5)
+
+## 외부 이벤트 호출
+
+예를 들어 프로필의 **시작 이벤트**에 `work.start`, **종료 이벤트**에 `work.stop`을 저장합니다. 두 호출 방식은 같은 이벤트를 전달합니다. 아래 명령 중 필요한 한 줄을 실행하면 됩니다.
+
+```powershell
+& "$env:LOCALAPPDATA\Programs\MoleShell\MoleShell.exe" --event work.start
+& "$env:LOCALAPPDATA\Programs\MoleShell\MoleShell.exe" --event work.stop
+Start-Process 'moleshell://event/work.start'
+Start-Process 'moleshell://event/work.stop'
+```
+
+설치 프로그램은 현재 계정에 URI 처리기를 등록합니다. 게시 폴더에서 직접 실행하는 경우에는 EXE 인자를 쓰세요. 인자 없이 실행하면 창이 표시되고, `--background`를 쓰면 트레이에서 시작합니다. 실행 중인 인스턴스가 있으면 요청만 전달합니다. 새로 시작하는 경우에는 몰쉘 시작 조건도 적용됩니다.
+
+이벤트 이름은 영문자나 숫자로 시작하는 1~64자의 영문자·숫자·점·하이픈·밑줄 조합입니다. 대소문자를 구별하지 않습니다. URI로 명령이나 파일 경로를 받지 않습니다. 이벤트 이름을 아는 다른 앱과 웹사이트도 호출을 시도할 수 있으므로 의도한 자동화만 연결하세요. 같은 이벤트 이름을 여러 프로필에 설정하면 각 프로필이 반응합니다.
+
+## 개발과 검증
+
+Windows x64, .NET 8 SDK, Node.js 22 이상, npm 및 WebView2가 필요합니다. 개발 중에는 아래처럼 실행합니다.
+
+```powershell
+npm ci
+npm run build
+dotnet run --project src/MoleShell
+```
+
+다음 명령은 UI 빌드, Windows 통합 테스트 5종, 자체 포함 게시 및 설치 프로그램 생성을 순서대로 실행합니다. `-Installer`를 생략하면 rs-installer 없이도 게시 폴더까지 만들 수 있습니다.
+
+```powershell
+.\scripts\build.ps1 -Test -Installer
+```
+
+결과는 `artifacts\publish\MoleShell.exe`와 `artifacts\MoleShell-Setup-x64.exe`입니다. 게시 폴더로 실행할 때는 해당 폴더 전체를 유지하세요. 설치 파일은 로컬 개발용 인증서로 서명되며 Windows에서 게시자 경고가 표시될 수 있습니다. 제거 전에는 앱 설정에서 로그인 자동 시작을 끄고 트레이에서 종료하세요.
+
+실제 셸, 하위 프로세스 정리, 이벤트 전달, 앱 감시, 트레이 상태의 세션 유지와 WebView2 탭 동작을 시험합니다. 문서의 터미널 화면은 실제 PowerShell에서 출력한 데모입니다. 화면을 다시 캡처하려면 `dotnet run --project tests/ViewSmoke -c Release -- --screenshots artifacts/screenshots`를 실행하세요.
+
+[Windows 터미널 구현 조사와 설계](docs/architecture.md) · [rs-installer 빌드와 제거](installer/README.md) · [캐릭터 원화](assets/mascot.png) · [아이콘 원본](assets/icon.svg)
