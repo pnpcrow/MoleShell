@@ -1,0 +1,20 @@
+{
+  "name": "moleshell",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "icon": "node scripts/icon.mjs",
+    "build": "tsc --noEmit && node scripts/web.mjs"
+  },
+  "dependencies": {
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "lucide": "1.94.0"
+  },
+  "devDependencies": {
+    "@resvg/resvg-js": "2.6.2",
+    "esbuild": "0.28.2",
+    "typescript": "5.9.3"
+  }
+}
