@@ -99,7 +99,7 @@ internal sealed partial class MainWindow
         if (!_ready) return;
         Post(new
         {
-            type = "state", focus, saved, login = Preferences.LoginEnabled,
+            type = "state", focus, saved, login = _settings.LoginEnabled,
             windowsBuild = Environment.OSVersion.Version.Build,
             profiles = _settings.Profiles,
             sessions = _sessions.Select(s => new { s.Id, s.Name, s.ProfileId, s.Shell, s.Pid, s.ExitCode, s.Reason })
@@ -158,7 +158,7 @@ internal sealed partial class MainWindow
                     State(saved: true);
                     break;
                 case "login":
-                    Preferences.SetLogin(message.GetProperty("enabled").GetBoolean());
+                    _settings.SetLogin(message.GetProperty("enabled").GetBoolean());
                     State();
                     break;
                 case "browse":

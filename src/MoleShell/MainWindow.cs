@@ -2,6 +2,7 @@ using System.Runtime.InteropServices;
 using MoleShell.Activation;
 using MoleShell.Automation;
 using Microsoft.Web.WebView2.WinForms;
+using Microsoft.Win32;
 using Timer = System.Windows.Forms.Timer;
 
 namespace MoleShell;
@@ -23,16 +24,22 @@ internal sealed partial class MainWindow : Form
     [DllImport("dwmapi.dll")]
     private static extern int DwmSetWindowAttribute(nint hwnd, int attribute, ref int value, int size);
 
-    public MainWindow(string directory, bool showTray = true)
+    public MainWindow(string directory, bool showTray = true, RegistryKey? user = null)
     {
         _directory = directory;
-        _settings = new Preferences(directory);
+        _settings = new Preferences(directory, user);
         Text = "MoleShell";
         BackColor = Color.FromArgb(23, 22, 36);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         StartPosition = FormStartPosition.CenterScreen;
-        ClientSize = new Size(1080, 690);
-        MinimumSize = new Size(780, 550);
+        // WebView2 sizes the page in logical pixels. Keep it usable on scaled
+        // displays and small remote desktops, including the initial window.
+        var area = Screen.FromControl(this).WorkingArea;
+        var desired = LogicalToDeviceUnits(new Size(1080, 690));
+        var minimum = LogicalToDeviceUnits(new Size(780, 550));
+        MinimumSize = new Size(Math.Min(area.Width, minimum.Width), Math.Min(area.Height, minimum.Height));
+        ClientSize = new Size(Math.Min(area.Width, desired.Width), Math.Min(area.Height, desired.Height));
+        Size = new Size(Math.Min(area.Width, Width), Math.Min(area.Height, Height));
         var dark = 1;
         var caption = 0x241617;
         DwmSetWindowAttribute(Handle, 20, ref dark, 4);

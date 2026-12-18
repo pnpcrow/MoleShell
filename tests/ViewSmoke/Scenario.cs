@@ -1,11 +1,12 @@
 using System.Diagnostics;
 using System.Text.Json;
 using Microsoft.Web.WebView2.Core;
+using Microsoft.Win32;
 using MoleShell;
 
 namespace ViewSmoke;
 
-internal sealed class Scenario(CoreWebView2 web, MainWindow host, string directory, string? screenshots)
+internal sealed class Scenario(CoreWebView2 web, MainWindow host, string directory, string? screenshots, RegistryKey user)
 {
     private const string Active = "document.querySelector('#tabs .active')?.dataset.id";
     private const string Count = "document.querySelectorAll('#tabs [data-id]').length";
@@ -43,6 +44,7 @@ internal sealed class Scenario(CoreWebView2 web, MainWindow host, string directo
             """);
         await Capture("home");
         Console.WriteLine("PASS  Local WebView2 home, mascot and host handshake");
+        await TestLogin();
         await SaveProfile();
         await Click("#favorites .favorite");
         await Wait($"{Count} === 1 && {Rows}.includes('dev.example:5432')", "PowerShell profile output");
@@ -93,6 +95,23 @@ internal sealed class Scenario(CoreWebView2 web, MainWindow host, string directo
         if (errors.Length != 0)
             throw new Exception(string.Join(Environment.NewLine, errors));
         Console.WriteLine("PASS  Exit, restart, close, edit and delete without UI errors");
+    }
+
+    private async Task TestLogin()
+    {
+        await Click("#settings");
+        await Wait("document.querySelector('#options').open && !document.querySelector('#login').checked", "Login defaults off");
+        await Script("window.loginStates = []; window.chrome.webview.addEventListener('message', e => { if (e.data.type === 'state') loginStates.push(e.data.login) })");
+        await Click("#login");
+        await Wait("loginStates.at(-1) === true", "Enable login");
+        using var run = user.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run");
+        if (run?.GetValue("MoleShell") as string != $"\"{Application.ExecutablePath}\" --background")
+            throw new Exception("Unexpected login command or registry path");
+        await Click("#login");
+        await Wait("loginStates.at(-1) === false", "Disable login");
+        if (run.GetValue("MoleShell") != null) throw new Exception("Startup command was not removed");
+        await Click("#options [data-close]");
+        Console.WriteLine("PASS  Login settings register and remove the quoted background command in an isolated registry tree");
     }
 
     private async Task SaveProfile()

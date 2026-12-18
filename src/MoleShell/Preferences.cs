@@ -4,13 +4,14 @@ using MoleShell.Automation;
 
 namespace MoleShell;
 
-internal sealed class Preferences(string directory)
+internal sealed class Preferences(string directory, RegistryKey? user = null)
 {
     internal static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
     private const string RunPath = @"Software\Microsoft\Windows\CurrentVersion\Run";
     private const string ValueName = "MoleShell";
     private static readonly string LoginCommand = $"\"{Application.ExecutablePath}\" --background";
     private readonly string _file = Path.Combine(directory, "profiles.json");
+    private readonly RegistryKey _user = user ?? Registry.CurrentUser;
 
     public Profile[] Profiles { get; private set; } = [];
 
@@ -36,13 +37,19 @@ internal sealed class Preferences(string directory)
         finally { File.Delete(temp); }
     }
 
-    public static bool LoginEnabled =>
-        Registry.GetValue(@"HKEY_CURRENT_USER\" + RunPath, ValueName, null) is string command &&
-        string.Equals(command, LoginCommand, StringComparison.OrdinalIgnoreCase);
-
-    public static void SetLogin(bool enabled)
+    public bool LoginEnabled
     {
-        using var run = Registry.CurrentUser.CreateSubKey(RunPath);
+        get
+        {
+            using var run = _user.OpenSubKey(RunPath);
+            return run?.GetValue(ValueName) is string command &&
+                string.Equals(command, LoginCommand, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    public void SetLogin(bool enabled)
+    {
+        using var run = _user.CreateSubKey(RunPath);
         if (enabled)
         {
             if (LoginCommand.Length > 260) throw new InvalidOperationException("자동 시작에 등록할 실행 파일 경로가 너무 깁니다.");

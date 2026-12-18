@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.Web.WebView2.Core;
 using Microsoft.Web.WebView2.WinForms;
+using Microsoft.Win32;
 using MoleShell;
 
 namespace ViewSmoke;
@@ -25,14 +26,24 @@ internal static class Program
         Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
         Console.WriteLine("WebView2 " + CoreWebView2Environment.GetAvailableBrowserVersionString());
         var temp = Directory.CreateTempSubdirectory("MoleShell-ViewSmoke-");
-        try { Run(temp.FullName, screenshots); }
-        finally { Cleanup(temp); }
+        // The login switch must never touch the test user's actual startup list.
+        var sandbox = @"Software\MoleShell-Test-" + Guid.NewGuid().ToString("N");
+        try
+        {
+            using var user = Registry.CurrentUser.CreateSubKey(sandbox);
+            Run(temp.FullName, screenshots, user);
+        }
+        finally
+        {
+            Registry.CurrentUser.DeleteSubKeyTree(sandbox, throwOnMissingSubKey: false);
+            Cleanup(temp);
+        }
     }
 
-    private static void Run(string directory, string? screenshots)
+    private static void Run(string directory, string? screenshots, RegistryKey user)
     {
         // Visible to WebView2's compositor but outside the virtual desktop.
-        using var host = new MainWindow(directory, showTray: false)
+        using var host = new MainWindow(directory, showTray: false, user: user)
         {
             ShowInTaskbar = false,
             StartPosition = FormStartPosition.Manual,
@@ -57,7 +68,7 @@ internal static class Program
                         throw new TimeoutException("Waiting for the local application UI");
                     await Task.Delay(100);
                 }
-                await new Scenario(view.CoreWebView2, host, directory, screenshots).Run();
+                await new Scenario(view.CoreWebView2, host, directory, screenshots, user).Run();
                 completed = true;
             }
             catch (Exception error) { failure = error; }
