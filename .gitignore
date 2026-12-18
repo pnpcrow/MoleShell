@@ -1,0 +1,12 @@
+.vs/
+.vscode/
+**/bin/
+**/obj/
+node_modules/
+artifacts/
+src/MoleShell/wwwroot/
+*.user
+*.pfx
+*.log
+*.local.*
+.env
