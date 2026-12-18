@@ -48,7 +48,11 @@ ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:15432:
 
 ## Antigravity와 함께 Multigravity Gateway 실행하기
 
-Antigravity를 실행하면 몰쉘이 새 탭에서 Multigravity Gateway(`mgy`)를 자동으로 실행합니다. 마지막 `Antigravity.exe` 프로세스가 종료되면 해당 탭도 닫힙니다.
+아래처럼 프로필을 설정하면 Antigravity를 열 때 몰쉘이 새 탭에서 Multigravity Gateway(`mgy`)를 자동으로 실행합니다. 마지막 `Antigravity.exe` 프로세스가 종료되면 해당 탭도 닫힙니다.
+
+![Antigravity를 실행하자 몰쉘에 Multigravity Gateway 탭이 자동으로 열리고, Antigravity를 닫자 세션이 종료되는 모습](docs/mgy-demo.gif)
+
+*몰쉘의 실제 화면을 사용한 시뮬레이션입니다. 왼쪽의 Antigravity 창과 터미널 출력은 동작을 설명하기 위한 예시입니다.*
 
 ### 프로필 설정
 
