@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ko">
+<html>
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -11,39 +11,39 @@
 </head>
 <body>
 <header>
-  <button id="home" title="시작 화면" aria-label="시작 화면"><i data-lucide="house"></i></button>
-  <div id="tabs" role="tablist" aria-label="세션"></div>
+  <button id="home" data-title="home"><i data-lucide="house"></i></button>
+  <div id="tabs" role="tablist" data-label="sessions"></div>
   <div class="split">
-    <button id="new" title="새 PowerShell (Ctrl+Shift+T)"><i data-lucide="plus"></i></button>
-    <button id="choose" title="셸 선택" aria-haspopup="true"><i data-lucide="chevron-down"></i></button>
+    <button id="new" data-title="newShell" data-hint="Ctrl+Shift+T"><i data-lucide="plus"></i></button>
+    <button id="choose" data-title="chooseShell" aria-haspopup="true"><i data-lucide="chevron-down"></i></button>
   </div>
   <div id="chooser" class="popover" hidden>
-    <button data-shell="auto">PowerShell <small>자동 선택</small></button>
+    <button data-shell="auto">PowerShell <small data-text="auto"></small></button>
     <button data-shell="pwsh">PowerShell 7</button>
     <button data-shell="powershell">Windows PowerShell</button>
-    <button data-shell="cmd">명령 프롬프트 <small>CMD</small></button>
+    <button data-shell="cmd"><span data-text="cmd"></span> <small>CMD</small></button>
   </div>
   <span class="space"></span>
-  <button id="profiles"><i data-lucide="layers"></i>프로필<span id="total"></span></button>
+  <button id="profiles"><i data-lucide="layers"></i><span data-text="profiles"></span><span id="total"></span></button>
   <span class="divider"></span>
-  <button id="settings" title="설정 (Ctrl+,)"><i data-lucide="settings"></i></button>
-  <button id="hide" title="트레이로 숨기기"><i data-lucide="panel-bottom-close"></i></button>
+  <button id="settings" data-title="settings" data-hint="Ctrl+,"><i data-lucide="settings"></i></button>
+  <button id="hide" data-title="hide"><i data-lucide="panel-bottom-close"></i></button>
 </header>
 <main>
   <section id="welcome">
     <div id="intro">
-      <div class="eyebrow"><i data-lucide="terminal"></i> TRAY TERMINAL</div>
+      <div class="eyebrow"><i data-lucide="terminal"></i><span data-text="eyebrow"></span></div>
       <h1>Mole<span>Shell</span><b></b></h1>
-      <p>창을 닫아도 세션은 트레이에서 계속 실행돼요.</p>
+      <p data-text="tagline"></p>
       <div class="launchers">
         <button data-shell="auto" class="launcher">
           <svg class="ps" viewBox="0 0 32 32"><path fill="#83acff" d="M6 5h23L25 27H2Z"/><path d="m11 10 6 6-8 6m8-1h5" stroke="#172043" stroke-width="2.6" fill="none"/></svg>
           PowerShell<kbd>Ctrl + Shift + T</kbd>
         </button>
-        <button data-shell="cmd" class="launcher"><i data-lucide="square-terminal"></i>명령 프롬프트 <small>CMD</small><i data-lucide="arrow-up-right"></i></button>
+        <button data-shell="cmd" class="launcher"><i data-lucide="square-terminal"></i><span data-text="cmd"></span> <small>CMD</small><i data-lucide="arrow-up-right"></i></button>
       </div>
       <div id="favorites"></div>
-      <button class="accent-link" id="add"><i data-lucide="circle-plus"></i>새 프로필 만들기</button>
+      <button class="accent-link" id="add"><i data-lucide="circle-plus"></i><span data-text="add"></span></button>
     </div>
     <div id="art" aria-hidden="true">
       <div class="orbit"></div><div class="orbit second"></div><div class="orbit third"></div>
@@ -53,67 +53,76 @@
   </section>
   <section id="console" hidden>
     <div id="screens"></div>
-    <div id="stopped" hidden><span></span><button id="restart"><i data-lucide="rotate-cw"></i>다시 실행</button></div>
+    <div id="stopped" hidden><span></span><button id="restart"><i data-lucide="rotate-cw"></i><span data-text="restart"></span></button></div>
   </section>
   <aside id="drawer" hidden>
-    <div class="heading"><h2>프로필</h2><button title="닫기" data-close="drawer"><i data-lucide="x"></i></button></div>
-    <p>명령과 자동 실행 조건을 저장하세요.</p>
-    <button id="create" class="primary"><i data-lucide="plus"></i>새 프로필</button>
+    <div class="heading"><h2><span data-text="profiles"></span></h2><button data-title="close" data-close="drawer"><i data-lucide="x"></i></button></div>
+    <p data-text="profilesIntro"></p>
+    <button id="create" class="primary"><i data-lucide="plus"></i><span data-text="newProfile"></span></button>
     <div id="list"></div>
   </aside>
 </main>
 <footer><span class="lamp"></span><span id="status"></span><span class="divider"></span><span id="detail"></span>
-  <span class="space"></span><button id="clear" hidden><i data-lucide="eraser"></i>기록 지우기</button>
-  <button id="keys" title="단축키"><i data-lucide="keyboard"></i>단축키</button>
+  <span class="space"></span><button id="clear" hidden><i data-lucide="eraser"></i><span data-text="clear"></span></button>
+  <button id="keys" data-title="shortcuts"><i data-lucide="keyboard"></i><span data-text="shortcuts"></span></button>
 </footer>
 <dialog id="editor">
-  <form id="form" autocomplete="off">
-    <div class="heading"><h2>새 프로필</h2><button type="button" title="닫기" data-close="editor"><i data-lucide="x"></i></button></div>
+  <form id="form" autocomplete="off" novalidate>
+    <div class="heading"><h2></h2><button type="button" data-title="close" data-close="editor"><i data-lucide="x"></i></button></div>
     <div class="scroll">
       <div class="pair">
-        <label>프로필 이름<input name="name" maxlength="80" required placeholder="예) 개발 서버 터널" autofocus></label>
-        <label>셸<select name="shell"><option value="auto">PowerShell (자동 선택)</option><option value="pwsh">PowerShell 7</option><option value="powershell">Windows PowerShell</option><option value="cmd">CMD</option></select></label>
+        <label><span data-text="name"></span><input name="name" maxlength="80" required data-placeholder="nameExample" autofocus></label>
+        <label><span data-text="shell"></span><select name="shell"><option value="auto" data-text="defaultShell"></option><option value="pwsh">PowerShell 7</option><option value="powershell">Windows PowerShell</option><option value="cmd">CMD</option></select></label>
       </div>
-      <label>시작 폴더<div class="path"><input name="directory" maxlength="1024" placeholder="기본값 · 사용자 홈"><button type="button" title="폴더 찾기" data-browse="directory"><i data-lucide="folder-open"></i></button></div></label>
-      <label>실행 명령<textarea name="command" rows="2" maxlength="8000" spellcheck="false" placeholder="ssh -N -L 15432:localhost:5432 my-server"></textarea></label>
-      <p>비워 두면 대화형 셸이 열립니다. 명령이 끝나면 세션도 종료됩니다.</p>
-      <div class="heading section"><h3>자동 실행</h3><label class="toggle">사용<input type="checkbox" name="enabled" role="switch"></label></div>
+      <label><span data-text="folder"></span><div class="path"><input name="directory" maxlength="1024" data-placeholder="defaultFolder"><button type="button" data-title="browseFolder" data-browse="directory"><i data-lucide="folder-open"></i></button></div></label>
+      <label><span data-text="command"></span><textarea name="command" rows="2" maxlength="8000" spellcheck="false" placeholder="ssh -N -L 15432:localhost:5432 my-server"></textarea></label>
+      <p data-text="commandHelp"></p>
+      <div class="heading section"><h3 data-text="automation"></h3><label class="toggle"><span data-text="enabled"></span><input type="checkbox" name="enabled" role="switch"></label></div>
       <fieldset id="rules">
-        <label class="check"><input type="checkbox" name="onStartup">몰쉘을 시작할 때 실행</label>
-        <label>다음 앱이 실행되면 시작<div class="path"><input name="process" maxlength="1024" placeholder="Code.exe 또는 실행 파일의 전체 경로"><button type="button" data-browse="process" title="앱 찾기"><i data-lucide="folder-open"></i></button></div></label>
-        <label class="check"><input type="checkbox" name="stopOnExit">해당 앱이 모두 닫히면 세션 종료</label>
+        <label class="check"><input type="checkbox" name="onStartup"><span data-text="onStartup"></span></label>
+        <label><span data-text="process"></span><div class="path"><input name="process" maxlength="1024" data-placeholder="processExample"><button type="button" data-browse="process" data-title="browseApp"><i data-lucide="folder-open"></i></button></div></label>
+        <label class="check"><input type="checkbox" name="stopOnExit"><span data-text="stopOnExit"></span></label>
         <div class="pair">
-          <label>시작 이벤트<input name="startEvent" maxlength="64" placeholder="work.start"></label>
-          <label>종료 이벤트<input name="stopEvent" maxlength="64" placeholder="work.stop"></label>
+          <label><span data-text="startEvent"></span><input name="startEvent" maxlength="64" placeholder="work.start"></label>
+          <label><span data-text="stopEvent"></span><input name="stopEvent" maxlength="64" placeholder="work.stop"></label>
         </div>
-        <p>이벤트 이름을 아는 다른 앱이나 웹사이트도 이 프로필을 호출할 수 있습니다.</p>
+        <p data-text="eventHelp"></p>
         <code id="example"></code>
       </fieldset>
       <p class="error" role="alert"></p>
     </div>
-    <div class="controls"><button id="delete" type="button" class="danger">프로필 삭제</button><span class="space"></span>
-      <button type="button" data-close="editor">취소</button><button class="primary" type="submit">저장</button></div>
+    <div class="controls"><button id="delete" type="button" class="danger" data-text="deleteProfile"></button><span class="space"></span>
+      <button type="button" data-close="editor" data-text="cancel"></button><button class="primary" type="submit" data-text="save"></button></div>
   </form>
 </dialog>
 <dialog id="options">
-  <div class="heading"><h2>설정 및 단축키</h2><button title="닫기" data-close="options"><i data-lucide="x"></i></button></div>
+  <div class="heading"><h2 data-text="options"></h2><button data-title="close" data-close="options"><i data-lucide="x"></i></button></div>
   <div class="scroll">
-    <label class="toggle">Windows 로그인 시 트레이에서 시작<input id="login" type="checkbox" role="switch"></label>
-    <p>자동 시작할 프로필에는 ‘몰쉘을 시작할 때 실행’을 켜 주세요.</p>
-    <h3>키보드 단축키</h3>
+    <label class="language-row">
+      <i data-lucide="languages"></i><span data-text="language"></span>
+      <select id="language">
+        <option value="auto" data-text="system"></option>
+        <option value="ko" lang="ko">한국어</option>
+        <option value="en" lang="en">English</option>
+        <option value="ja" lang="ja">日本語</option>
+      </select>
+    </label>
+    <label class="toggle"><span data-text="login"></span><input id="login" type="checkbox" role="switch"></label>
+    <p data-text="loginHint"></p>
+    <h3 data-text="keyboard"></h3>
     <dl>
-      <dt>새 PowerShell</dt><dd>Ctrl + Shift + T</dd>
-      <dt>다음 탭 / 이전 탭</dt><dd>Ctrl + Tab / Ctrl + Shift + Tab</dd>
-      <dt>탭 닫기</dt><dd>Ctrl + Shift + W</dd>
-      <dt>복사 / 붙여넣기</dt><dd>Ctrl + Shift + C / V</dd>
-      <dt>설정</dt><dd>Ctrl + ,</dd>
+      <dt data-text="newShell"></dt><dd>Ctrl + Shift + T</dd>
+      <dt data-text="cycleTab"></dt><dd>Ctrl + Tab / Ctrl + Shift + Tab</dd>
+      <dt data-text="closeTab"></dt><dd>Ctrl + Shift + W</dd>
+      <dt data-text="clipboard"></dt><dd>Ctrl + Shift + C / V</dd>
+      <dt data-text="settings"></dt><dd>Ctrl + ,</dd>
     </dl>
-    <p>트레이 아이콘을 누르면 창이 다시 열립니다. 완전히 끝내려면 트레이 아이콘을 우클릭하고 ‘몰쉘 종료’를 선택하세요.</p>
-    <div class="version"><img src="icon.svg" alt="" width="27">MoleShell · 몰쉘 <small>v0.1.0</small></div>
+    <p data-text="trayHelp"></p>
+    <div class="version"><img src="icon.svg" alt="" width="27"><span data-text="product"></span> <small id="version"></small></div>
     <p class="error" role="alert"></p>
   </div>
 </dialog>
-<dialog id="confirm"><h2></h2><p></p><div class="controls"><button autofocus data-close="confirm">취소</button><button id="yes" class="destructive"></button></div></dialog>
+<dialog id="confirm"><h2></h2><p></p><div class="controls"><button autofocus data-close="confirm" data-text="cancel"></button><button id="yes" class="destructive"></button></div></dialog>
 <div id="toast" role="alert" hidden></div>
 </body>
 </html>

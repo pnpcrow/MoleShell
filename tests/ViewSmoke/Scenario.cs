@@ -6,7 +6,7 @@ using MoleShell;
 
 namespace ViewSmoke;
 
-internal sealed class Scenario(CoreWebView2 web, MainWindow host, string directory, string? screenshots, RegistryKey user)
+internal sealed partial class Scenario(CoreWebView2 web, MainWindow host, string directory, string? screenshots, RegistryKey user)
 {
     private const string Active = "document.querySelector('#tabs .active')?.dataset.id";
     private const string Count = "document.querySelectorAll('#tabs [data-id]').length";
@@ -40,10 +40,11 @@ internal sealed class Scenario(CoreWebView2 web, MainWindow host, string directo
             window.addEventListener('unhandledrejection', e => smokeErrors.push(String(e.reason)));
             window.chrome.webview.addEventListener('message', e => {
                 if (e.data.type === 'error') smokeErrors.push(e.data.message);
+                if (e.data.type === 'state') window.smokeState = e.data;
             });
             """);
-        await Capture("home");
         Console.WriteLine("PASS  Local WebView2 home, mascot and host handshake");
+        await TestLanguages();
         await TestLogin();
         await SaveProfile();
         await Click("#favorites .favorite");
@@ -63,6 +64,7 @@ internal sealed class Scenario(CoreWebView2 web, MainWindow host, string directo
         await Capture("terminal");
         await Click($"#tabs [data-id='{cmdId}'] .label");
         await Wait($"{Rows}.includes('24690')", "Switch back to CMD");
+        await TestLiveLanguageChanges(cmdId);
         await Click("#clear");
         await Wait($"!{Rows}.includes('24690')", "Clear the active terminal");
         Console.WriteLine("PASS  Multiple rendered xterm panes, CMD I/O, switching and clear");

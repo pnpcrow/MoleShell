@@ -1,6 +1,8 @@
 import { createIcons, createElement, House, Terminal, Plus, ChevronDown, Layers, Settings, PanelBottomClose,
-  SquareTerminal, ArrowUpRight, CirclePlus, RotateCw, X, Eraser, Keyboard, FolderOpen, Pencil, Play, Zap } from 'lucide'
+  SquareTerminal, ArrowUpRight, CirclePlus, RotateCw, X, Eraser, Keyboard, FolderOpen, Pencil, Play, Zap, Languages } from 'lucide'
 import { TerminalPane } from './terminal'
+import { setLocale, t, type Language, type Locale } from './i18n'
+import { version } from '../package.json'
 
 interface Profile {
   id: string; name: string; shell: string; directory: string; command: string; enabled: boolean
@@ -11,6 +13,7 @@ interface Session {
 }
 interface State {
   type: 'state'; focus: string | null; saved: boolean; login: boolean; windowsBuild: number
+  language: Language; locale: Locale
   sessions: Session[]; profiles: Profile[]
 }
 type Message = State | {type: 'output' | 'paste'; id: string; data: string} | {type: 'focus'} |
@@ -37,13 +40,16 @@ function button(icon: typeof X, title: string, click: () => void) {
   return el
 }
 createIcons({icons: { House, Terminal, Plus, ChevronDown, Layers, Settings, PanelBottomClose,
-  SquareTerminal, ArrowUpRight, CirclePlus, RotateCw, X, Eraser, Keyboard, FolderOpen }})
+  SquareTerminal, ArrowUpRight, CirclePlus, RotateCw, X, Eraser, Keyboard, FolderOpen, Languages }})
+$('#version').textContent = 'v' + version
 
 const panes = new Map<string, TerminalPane>()
 const home = $('#welcome'), drawer = $('#drawer'), tabs = $('#tabs'), chooser = $('#chooser')
 const editor = $<HTMLDialogElement>('#editor'), options = $<HTMLDialogElement>('#options')
 const form = $<HTMLFormElement>('#form'), login = $<HTMLInputElement>('#login')
 const confirmBox = $<HTMLDialogElement>('#confirm')
+const language = $<HTMLSelectElement>('#language')
+let lastLanguage: Language = 'auto'
 let sessions: Session[] = [], profiles: Profile[] = []
 let active = '', editing = '', lastLogin = false, toastTimer = 0
 const current = () => sessions.find(s => s.id === active)
@@ -67,13 +73,20 @@ function select(id: string) {
     if (selected) tab.scrollIntoView({block: 'nearest', inline: 'nearest'})
   }
   $('#stopped').hidden = !session || session.exitCode === null
-  $('#stopped span').textContent = '세션 종료 · 코드 ' + session?.exitCode
+  $('#stopped span').textContent = session?.exitCode != null ? t('exitCode', session.exitCode) : ''
   const count = sessions.filter(s => s.exitCode === null).length
-  $('#status').textContent = count ? '세션 ' + count + '개 실행 중' : '트레이 실행 중'
+  $('#status').textContent = count === 0 ? t('inTray') : count === 1 ? t('runningOne') : t('running', count)
   $('#detail').textContent = session ? [session.shell, session.reason, 'PID ' + session.pid].join('   /   ') : 'Windows · x64'
   focus()
 }
 function update(state: State) {
+  if (document.documentElement.lang !== state.locale) {
+    setLocale(state.locale)
+    TerminalPane.localize()
+    for (const pane of panes.values()) pane.updateLabel()
+    $('#toast').hidden = true
+  }
+  language.value = lastLanguage = state.language
   const oldIndex = sessions.findIndex(s => s.id === active)
   const wasEmpty = sessions.length === 0
   sessions = state.sessions
@@ -95,7 +108,7 @@ function update(state: State) {
     const label = node('button', 'label')
     label.append(node('span', 'lamp'), node('span', 'ellipsis', s.name))
     label.onclick = () => select(s.id)
-    tab.append(label, button(X, '탭 닫기', () => closeTab(s)))
+    tab.append(label, button(X, t('closeTab'), () => closeTab(s)))
     tabs.append(tab)
   }
   renderProfiles()
@@ -113,7 +126,7 @@ function ask(title: string, detail: string, action: string, callback: () => void
 function closeTab(s: Session) {
   const close = () => send('close', {id:s.id})
   if (s.exitCode !== null) close()
-  else ask('세션을 종료할까요?', '‘' + s.name + '’ 탭과 여기에서 실행한 하위 프로그램이 종료됩니다.', '세션 종료', close)
+  else ask(t('closeQuestion'), t('closeDetail', s.name), t('end'), close)
 }
 function run(id: string) { drawer.hidden = true; send('run', {id}) }
 function renderProfiles() {
@@ -121,18 +134,18 @@ function renderProfiles() {
   list.replaceChildren()
   favorites.replaceChildren()
   $('#total').textContent = String(profiles.length)
-  if (!profiles.length) list.append(node('p', 'empty', '저장된 프로필이 없습니다.'))
+  if (!profiles.length) list.append(node('p', 'empty', t('empty')))
   for (const [i,p] of profiles.entries()) {
     const live = findSession(p.id)
-    const automation = [p.onStartup && '몰쉘 시작', p.process.split(/[\\/]/).pop(), p.startEvent, p.stopEvent].filter(Boolean).join(' · ')
+    const automation = [p.onStartup && t('appStart'), p.process.split(/[\\/]/).pop(), p.startEvent, p.stopEvent].filter(Boolean).join(' · ')
     const row = node('div', 'profile-row')
     const label = node('button', 'profile-run')
     const info = node('span')
-    info.append(node('b', 'ellipsis', p.name), node('small', 'ellipsis', !p.enabled ? '자동 실행 꺼짐' : automation || '직접 실행'))
+    info.append(node('b', 'ellipsis', p.name), node('small', 'ellipsis', !p.enabled ? t('disabled') : automation || t('manual')))
     label.append(live ? node('span', 'lamp') : createElement(Play), info)
-    label.title = p.name + (live ? ' 탭으로 이동' : ' 실행')
+    label.title = t(live ? 'goToTab' : 'run', p.name)
     label.onclick = () => run(p.id)
-    row.append(label, button(Pencil, '프로필 편집', () => edit(p)))
+    row.append(label, button(Pencil, t('editProfile'), () => edit(p)))
     list.append(row)
     if (i < 3) {
       const item = node('button', 'favorite')
@@ -154,7 +167,7 @@ function edit(profile?: Profile) {
   drawer.hidden = true
   form.reset()
   editing = profile?.id ?? ''
-  $('#editor h2').textContent = profile ? '프로필 편집' : '새 프로필'
+  $('#editor h2').textContent = t(profile ? 'editProfile' : 'newProfile')
   $('#editor .error').textContent = ''
   $('#delete').hidden = !profile
   const initial = profile ?? {enabled:true, stopOnExit:true}
@@ -177,7 +190,7 @@ form.onsubmit = e => {
   }
   send('save', {profile})
 }
-$('#delete').onclick = () => ask('프로필을 삭제할까요?', '저장한 설정을 삭제하고 이 프로필로 실행 중인 세션도 종료합니다.', '삭제', () => send('delete',{id:editing}))
+$('#delete').onclick = () => ask(t('deleteQuestion'), t('deleteDetail'), t('delete'), () => send('delete',{id:editing}))
 $('#add').onclick = $('#create').onclick = () => edit()
 $('#profiles').onclick = () => { drawer.hidden = !drawer.hidden; focus() }
 $('#new').onclick = () => send('new', {shell:'auto'})
@@ -191,6 +204,10 @@ $('#settings').onclick = $('#keys').onclick = () => { $('#options .error').textC
 $('#hide').onclick = () => send('hide')
 $('#clear').onclick = () => panes.get(active)?.clear()
 login.onchange = () => send('login', {enabled:login.checked})
+language.onchange = () => {
+  $('#options .error').textContent = ''
+  send('language', {language:language.value})
+}
 tabs.addEventListener('wheel', e => { tabs.scrollLeft += e.deltaY })
 for (const el of document.querySelectorAll<HTMLElement>('[data-shell]')) {
   el.onclick = () => { chooser.hidden = true; send('new', {shell:el.dataset.shell}) }
@@ -237,6 +254,7 @@ bridge.addEventListener('message', ({data:msg}) => {
     case 'path': field(msg.field).value = msg.path; updateRules(); break
     case 'error':
       login.checked = lastLogin
+      language.value = lastLanguage
       if (editor.open || options.open) {
         const error = $('dialog[open] .error')
         error.textContent = msg.message

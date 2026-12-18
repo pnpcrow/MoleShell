@@ -1,10 +1,20 @@
 import { Terminal } from '@xterm/xterm'
 import { FitAddon } from '@xterm/addon-fit'
+import { t } from './i18n'
 
 type Send = (type: string, payload?: Record<string, unknown>) => void
 
 /** Each session keeps parsing output even when its pane has no visible viewport. */
 export class TerminalPane {
+  static localize(): void {
+    Terminal.strings.promptLabel = t('prompt')
+    Terminal.strings.tooMuchOutput = t('excessOutput')
+  }
+
+  updateLabel(): void {
+    this.terminal.textarea?.setAttribute('aria-label', t('terminal', this.shell))
+  }
+
   private readonly pane = document.createElement('div')
   private readonly terminal: Terminal
   private readonly fit = new FitAddon()
@@ -92,7 +102,7 @@ export class TerminalPane {
     // xterm needs a visible element for font measurements on its first open.
     if (!this.terminal.element) {
       this.terminal.open(this.pane)
-      this.terminal.textarea?.setAttribute('aria-label', `${this.shell} 터미널`)
+      this.updateLabel()
     }
     this.fit.fit()
   }
