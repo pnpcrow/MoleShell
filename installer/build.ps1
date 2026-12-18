@@ -1,15 +1,13 @@
 [CmdletBinding()]
 param(
     [string]$Rsi = $env:RSI_EXE,
-    [ValidateSet('ko', 'en')]
-    [string]$Language = 'ko'
+    [switch]$Test
 )
 
 $ErrorActionPreference = 'Stop'
 $repo = Split-Path -Parent $PSScriptRoot
 $publish = Join-Path $repo 'artifacts\publish'
-$suffix = if ($Language -eq 'en') { '-en' } else { '' }
-$output = Join-Path $repo "artifacts\MoleShell-Setup-x64$suffix.exe"
+$output = Join-Path $repo 'artifacts\MoleShell-Setup-x64.exe'
 $inputs = Join-Path $PSScriptRoot '.inputs'
 $manifest = Join-Path $PSScriptRoot 'installer.json'
 
@@ -29,23 +27,45 @@ function Invoke-RsInstaller {
     $result | ConvertFrom-Json
 }
 
-function Get-InstallerManifest {
-    $project = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'installer.ko.json') -Encoding UTF8 -Raw | ConvertFrom-Json
-    if ($Language -eq 'en') {
-        $copy = Get-Content -LiteralPath (Join-Path $PSScriptRoot 'strings.en.json') -Encoding UTF8 -Raw | ConvertFrom-Json
-        $project.wizard_language = 'en'
-        $project.theme.font = 'Segoe UI'
-        $project.app.description = $copy.description
-        $project.modules[0].description = $copy.moduleDescription
-        foreach ($step in $project.steps) {
-            $english = $copy.steps.($step.kind)
-            if (-not $english) { throw "Missing English text for step $($step.kind)." }
-            $step.title = $english.title
-            $step.body = $english.body
-            if ($step.PSObject.Properties['next']) { $step.next = $english.next }
-        }
+function Assert-WizardTranslation([string]$Tag) {
+    $file = Invoke-RsInstaller language $PSScriptRoot --export $Tag
+    foreach ($field in $file.source.PSObject.Properties) {
+        # English uses the built-in wizard labels. Japanese supplies its own.
+        if ($Tag -eq 'en' -and $field.Name.StartsWith('ui.')) { continue }
+        if ([string]::IsNullOrWhiteSpace($field.Value)) { continue }
+        $value = $file.strings.($field.Name)
+        if ([string]::IsNullOrWhiteSpace($value)) { throw "Missing translation: $Tag/$($field.Name)" }
+        $pattern = '\{[a-z_]+\}'
+        $expected = [regex]::Matches($field.Value, $pattern).Value | Sort-Object
+        $actual = [regex]::Matches($value, $pattern).Value | Sort-Object
+        if (($expected -join ',') -ne ($actual -join ',')) { throw "Check placeholders: $Tag/$($field.Name)" }
     }
-    $project | ConvertTo-Json -Depth 20
+}
+
+function Test-InstallerPlans([string]$Package, $Project) {
+    # The current user may have an older, newer or identical version installed.
+    # Language changes must leave the detected action and installation targets intact.
+    $default = Invoke-RsInstaller plan $Package
+    foreach ($locale in 'ko-KR', 'en-US', 'ja-JP') {
+        $plan = Invoke-RsInstaller plan $Package --language $locale
+        $tag = $locale.Split('-')[0]
+        $description = if ($tag -eq 'ko') {
+            $Project.app.description
+        } else {
+            $Project.localization.translations.$tag.strings.'app.description'
+        }
+        if ($plan.language -cne $tag -or $plan.app.description -cne $description) {
+            throw "Unexpected installer translation for $locale."
+        }
+        if ($plan.app.id -ne $Project.app.id -or $plan.app.version -ne $Project.app.version -or
+            $plan.scope -ne 'user' -or $plan.requires_admin -or $plan.action -ne $default.action -or
+            $plan.directory -ne $default.directory -or
+            (ConvertTo-Json $plan.registry -Depth 8) -cne (ConvertTo-Json $default.registry -Depth 8) -or
+            (ConvertTo-Json $plan.shortcuts -Depth 8) -cne (ConvertTo-Json $default.shortcuts -Depth 8)) {
+            throw "Unexpected installation plan for $locale."
+        }
+        Write-Host "Plan OK: $locale -> $($plan.language) ($($plan.action))"
+    }
 }
 
 # Keep the project-local signing key stable across builds. Stage fresh inputs
@@ -57,27 +77,41 @@ if ((Get-Item -LiteralPath $publish).Attributes -band [IO.FileAttributes]::Repar
 if ((Test-Path -LiteralPath $manifest) -or (Test-Path -LiteralPath $inputs)) {
     throw 'Another build is running or installer.json / .inputs already exists. Existing files were left intact.'
 }
-$encoding = [Text.UTF8Encoding]::new($false)
-$bytes = $encoding.GetBytes((Get-InstallerManifest))
 $previousEncoding = [Console]::OutputEncoding
 $stage = $null
-# CreateNew also locks out simultaneous builds. Only the reader in rsi.exe
-# needs access to our generated file until verification and cleanup finish.
-$stream = [IO.File]::Open($manifest, [IO.FileMode]::CreateNew, [IO.FileAccess]::Write, [IO.FileShare]::Read)
+# Exclusive creation prevents a second build from overwriting our manifest.
+# The language command replaces the file atomically on each import.
+[IO.File]::Copy((Join-Path $PSScriptRoot 'installer.ko.json'), $manifest, $false)
 try {
-    $stream.Write($bytes, 0, $bytes.Length)
-    $stream.Flush()
     $stage = New-Item -ItemType Directory -Path $inputs
-    [Console]::OutputEncoding = $encoding
+    [Console]::OutputEncoding = [Text.UTF8Encoding]::new($false)
     Copy-Item -LiteralPath $publish -Destination $inputs -Recurse -Force
     Copy-Item -LiteralPath (Join-Path $repo 'assets\mascot.png'), (Join-Path $repo 'assets\MoleShell.ico') -Destination $inputs
 
+    foreach ($tag in 'en', 'ja') {
+        $translations = Join-Path $PSScriptRoot "strings.$tag.json"
+        Invoke-RsInstaller language $PSScriptRoot --import $translations | Out-Null
+        Assert-WizardTranslation $tag
+    }
+    $langs = Invoke-RsInstaller language $PSScriptRoot
+    if (($langs.languages -join ',') -ne 'ko,en,ja' -or !$langs.auto_detect -or !$langs.show_selector) {
+        throw 'Expected Korean, English and Japanese with automatic detection and a language selector.'
+    }
     Invoke-RsInstaller validate $PSScriptRoot | Out-Null
     $build = Invoke-RsInstaller build $PSScriptRoot
-    Copy-Item -LiteralPath $build.output -Destination $output -Force
-    $verified = Invoke-RsInstaller verify $output --certificate-sha256 $build.signature.certificate_sha256
+    $verified = Invoke-RsInstaller verify $build.output --certificate-sha256 $build.signature.certificate_sha256
     if ($verified.sha256 -ne $build.sha256) { throw 'Installer SHA-256 mismatch.' }
-    if ($verified.project.wizard_language -ne $Language) { throw 'Installer language mismatch.' }
+    $locales = $verified.project.localization
+    if ($verified.project.wizard_language -ne 'ko' -or !$locales.auto_detect -or !$locales.show_selector -or
+        ($locales.translations.PSObject.Properties.Name -join ',') -ne 'en,ja') {
+        throw 'Missing language or selector in the signed installer.'
+    }
+    if ($Test) { Test-InstallerPlans $build.output $verified.project }
+    Copy-Item -LiteralPath $build.output -Destination $output -Force
+    if ((Get-FileHash -LiteralPath $output -Algorithm SHA256).Hash -ne $verified.sha256) {
+        throw 'Copied installer SHA-256 mismatch.'
+    }
+    Write-Host "Wizard languages: $($langs.languages -join ', ')"
     $checksum = "$($verified.sha256)  $([IO.Path]::GetFileName($output))"
     Set-Content -LiteralPath "$output.sha256" -Value $checksum -Encoding Ascii
     Write-Host "SHA-256  $($verified.sha256)"
@@ -94,7 +128,6 @@ try {
             }
         }
     } finally {
-        $stream.Dispose()
         Remove-Item -LiteralPath $manifest
     }
 }

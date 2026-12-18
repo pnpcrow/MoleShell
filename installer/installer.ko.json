@@ -3,6 +3,10 @@
   "package_format": "exe",
   "scope": "user",
   "wizard_language": "ko",
+  "localization": {
+    "auto_detect": true,
+    "show_selector": true
+  },
   "app": {
     "id": "dev.pnpcrow.moleshell",
     "name": "MoleShell",

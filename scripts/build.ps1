@@ -60,7 +60,7 @@ try {
         }
     }
     if ($Installer) {
-        & (Join-Path $repo 'installer\build.ps1') -Rsi $Rsi
+        & (Join-Path $repo 'installer\build.ps1') -Rsi $Rsi -Test:$Test
     }
 } finally {
     Pop-Location
