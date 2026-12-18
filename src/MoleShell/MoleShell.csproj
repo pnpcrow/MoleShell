@@ -19,6 +19,7 @@
     <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
     <Content Include="wwwroot/**/*" CopyToOutputDirectory="PreserveNewest" />
     <InternalsVisibleTo Include="DesktopSmoke" />
+    <InternalsVisibleTo Include="ViewSmoke" />
   </ItemGroup>
   <Target Name="CheckUi" BeforeTargets="PrepareForBuild" Condition="!Exists('wwwroot/app.js')">
     <Error Text="Run npm ci and npm run build at the repository root before building MoleShell." />
