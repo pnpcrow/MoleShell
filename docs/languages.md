@@ -13,7 +13,7 @@ The app has its own language setting. Open **Settings** with **Ctrl+,** and choo
 - Open PowerShell or Command Prompt from Home. Closing the window keeps sessions running. Click the tray icon to return.
 - Choose **Create a profile** to save a command. Leave the command blank to start an interactive shell. Use automation to start a session when MoleShell starts, when another app opens, or when you send a named event.
 - Changing the interface language preserves open tabs and commands. Shell output follows the shell's own language settings.
-- Before upgrading, save your work and choose **Quit MoleShell** from the tray menu. Quitting ends all sessions, including SSH tunnels.
+- Save your work before an update, repair or reinstall. Setup asks MoleShell to quit, then forces it to close if it is still running after 15 seconds. This ends terminal sessions and SSH tunnels. To quit first, choose **Quit MoleShell** from the tray menu. If setup closes the app, you can select **Restart app** on the last screen.
 
 ## 日本語
 
@@ -26,4 +26,4 @@ The app has its own language setting. Open **Settings** with **Ctrl+,** and choo
 - ホームから PowerShell またはコマンド プロンプトを開きます。ウィンドウを閉じてもセッションは続きます。トレイのアイコンをクリックすると、元のタブに戻れます。
 - **プロファイルを作成** でコマンドを保存できます。空欄にすると対話型シェルが開きます。MoleShell の起動時、指定したアプリの起動時、またはイベントの受信時に自動実行できます。
 - 表示言語を変更しても、開いているタブや入力中のコマンドはそのままです。シェルの出力言語はシェル側の設定に従います。
-- 更新する前に作業を保存し、トレイのメニューから **MoleShell を終了** を選択してください。SSH トンネルを含むすべてのセッションが終了します。
+- 更新、修復、再インストールの前に作業内容を保存してください。終了要求から15秒後も MoleShell が動作している場合、インストーラーはアプリを強制終了します。ターミナルセッションと SSH トンネルは切断されます。先に終了するにはトレイのメニューから **MoleShell を終了** を選択します。インストーラーがアプリを終了した場合は、完了画面で **アプリを再起動** を選べます。
