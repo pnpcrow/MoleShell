@@ -46,6 +46,7 @@ internal sealed partial class Scenario(CoreWebView2 web, MainWindow host, string
         Console.WriteLine("PASS  Local WebView2 home, mascot and host handshake");
         await TestLanguages();
         await TestLogin();
+        if (screenshots != null) await CaptureMgyProfile(screenshots);
         await SaveProfile();
         await Click("#favorites .favorite");
         await Wait($"{Count} === 1 && {Rows}.includes('dev.example:5432')", "PowerShell profile output");

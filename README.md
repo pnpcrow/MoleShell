@@ -48,9 +48,18 @@ ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:15432:
 
 ## Antigravity와 함께 Multigravity Gateway 실행하기
 
-Antigravity를 실행하면 몰쉘이 자동으로 Multigravity Gateway(`mgy`) 세션을 열고, 마지막 `Antigravity.exe` 프로세스가 종료되면 해당 세션도 종료하도록 설정할 수 있습니다.
+Antigravity를 실행하면 몰쉘이 새 탭에서 Multigravity Gateway(`mgy`)를 자동으로 실행합니다. 마지막 `Antigravity.exe` 프로세스가 종료되면 해당 탭도 닫힙니다.
 
-먼저 PowerShell에서 `mgy` 명령을 실행할 수 있는지 확인하세요. 몰쉘의 **새 프로필 만들기**를 누르고 다음과 같이 설정한 뒤 **저장**합니다.
+### 프로필 설정
+
+먼저 PowerShell에서 `mgy` 명령을 실행할 수 있는지 확인하세요. 몰쉘에서 **새 프로필 만들기**를 열고 **실행 명령**에 `mgy`, **다음 앱이 실행되면 시작**에 `Antigravity.exe`를 입력합니다. **해당 앱이 모두 닫히면 세션 종료**를 켜고 **저장**합니다. 시작·종료 이벤트는 비워 두세요.
+
+<p align="center">
+  <a href="docs/mgy-profile.png"><img src="docs/mgy-profile.png" width="540" alt="몰쉘 새 프로필 화면. 실행 명령은 mgy, 감시할 앱은 Antigravity.exe이며 해당 앱이 모두 닫히면 세션 종료가 켜져 있습니다."></a>
+</p>
+
+<details>
+<summary>프로필 설정값을 표로 보기</summary>
 
 | 설정 항목 | 값 |
 | --- | --- |
@@ -62,7 +71,9 @@ Antigravity를 실행하면 몰쉘이 자동으로 Multigravity Gateway(`mgy`) �
 | 다음 앱이 실행되면 시작 | `Antigravity.exe` |
 | 해당 앱이 모두 닫히면 세션 종료 | 켜기 |
 
-몰쉘을 트레이에 두면 Antigravity 창을 여러 개 열어도 `mgy` 세션은 하나만 실행됩니다. 창을 모두 닫은 뒤에도 `Antigravity.exe`가 백그라운드에 남아 있으면 프로세스가 끝날 때까지 세션이 유지됩니다.
+</details>
+
+몰쉘을 트레이에 두어도 같은 규칙이 적용됩니다. Antigravity 창을 여러 개 열어도 `mgy` 세션은 하나만 실행됩니다. 창을 모두 닫은 뒤에도 `Antigravity.exe`가 백그라운드에 남아 있으면 프로세스가 끝날 때까지 세션이 유지됩니다.
 
 ## 외부 이벤트 호출
 
