@@ -46,6 +46,24 @@ ssh -N -o ExitOnForwardFailure=yes -o ServerAliveInterval=30 -L 127.0.0.1:15432:
 
 [프로필 편집 화면](docs/editor.png) · [탭 화면 예시](docs/terminal.png) · [OpenSSH 포트 전달 옵션](https://man.openbsd.org/ssh.1) · [연결 유지 옵션](https://man.openbsd.org/ssh_config.5)
 
+## Antigravity와 함께 Multigravity Gateway 실행하기
+
+Antigravity를 실행하면 몰쉘이 자동으로 Multigravity Gateway(`mgy`) 세션을 열고, 마지막 `Antigravity.exe` 프로세스가 종료되면 해당 세션도 종료하도록 설정할 수 있습니다.
+
+먼저 PowerShell에서 `mgy` 명령을 실행할 수 있는지 확인하세요. 몰쉘의 **새 프로필 만들기**를 누르고 다음과 같이 설정한 뒤 **저장**합니다.
+
+| 설정 항목 | 값 |
+| --- | --- |
+| 프로필 이름 | Multigravity Gateway |
+| 셸 | PowerShell (자동 선택) |
+| 실행 명령 | `mgy` |
+| 자동 실행 → 사용 | 켜기 |
+| 몰쉘을 시작할 때 실행 | 끄기 |
+| 다음 앱이 실행되면 시작 | `Antigravity.exe` |
+| 해당 앱이 모두 닫히면 세션 종료 | 켜기 |
+
+몰쉘을 트레이에 두면 Antigravity 창을 여러 개 열어도 `mgy` 세션은 하나만 실행됩니다. 창을 모두 닫은 뒤에도 `Antigravity.exe`가 백그라운드에 남아 있으면 프로세스가 끝날 때까지 세션이 유지됩니다.
+
 ## 외부 이벤트 호출
 
 예를 들어 프로필의 **시작 이벤트**에 `work.start`, **종료 이벤트**에 `work.stop`을 저장합니다. 두 호출 방식은 같은 이벤트를 전달합니다. 아래 명령 중 필요한 한 줄을 실행하면 됩니다.
