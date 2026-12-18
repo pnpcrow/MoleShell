@@ -1,3 +1,6 @@
 function afterModule(ctx) {
-  log(ctx.app.name + ' ' + ctx.app.version + ' 설치 파일을 준비했습니다.');
+  const product = ctx.app.name + ' ' + ctx.app.version;
+  log(ctx.language === 'en'
+    ? 'Prepared the installation files for ' + product + '.'
+    : product + ' 설치 파일을 준비했습니다.');
 }

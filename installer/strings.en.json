@@ -1,0 +1,29 @@
+{
+  "description": "Open PowerShell and CMD in tabs. Keep your SSH tunnels running in the system tray when you close the window.",
+  "moduleDescription": "Tray terminal and .NET runtime",
+  "steps": {
+    "welcome": {
+      "title": "Welcome to MoleShell",
+      "body": "{description}\n\nMoleShell requires the Microsoft Edge WebView2 Runtime.",
+      "next": "Get started"
+    },
+    "directory": {
+      "title": "Choose installation folder",
+      "body": "MoleShell will be installed for your Windows account only."
+    },
+    "review": {
+      "title": "Review installation",
+      "body": "Setup adds a Start menu shortcut and registers moleshell:// links. To start MoleShell when you sign in, turn on auto-start in Settings.",
+      "next": "Install"
+    },
+    "install": {
+      "title": "Installing MoleShell",
+      "body": "Preparing the files for your terminal."
+    },
+    "finish": {
+      "title": "MoleShell is ready",
+      "body": "Open {name} from the Start menu.\n\nYour sessions keep running when you close the window. Click the tray icon to bring your tabs back.",
+      "next": "Close"
+    }
+  }
+}

@@ -1,5 +1,6 @@
 /.rs-installer/
 /.inputs/
+/installer.json
 /dist/
 *.pfx
 *.dpapi

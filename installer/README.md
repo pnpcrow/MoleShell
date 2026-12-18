@@ -1,6 +1,8 @@
 # MoleShell 설치 프로그램
 
-[RS Installer Studio](https://github.com/pnpcrow/rs-installer) 0.10.1로 확인한 Windows x64용 한국어 설치 마법사입니다. 현재 사용자에게만 설치하며 기본 위치는 `%LOCALAPPDATA%\Programs\MoleShell`입니다. 앱과 설치 화면 모두 Microsoft Edge WebView2 런타임이 필요합니다.
+[RS Installer Studio](https://github.com/pnpcrow/rs-installer) 0.10.1로 만드는 Windows x64용 설치 마법사입니다. 현재 사용자에게만 설치하며 기본 위치는 `%LOCALAPPDATA%\Programs\MoleShell`입니다. 앱과 설치 화면 모두 Microsoft Edge WebView2 런타임이 필요합니다.
+
+설치 화면은 한국어가 기본이며 영어판도 만들 수 있습니다. RS Installer 0.10.1에서 지원하는 마법사 언어는 한국어와 영어입니다. 어느 설치 파일을 사용해도 앱에서 한국어, 영어, 일본어를 선택할 수 있습니다.
 
 짙은 남색 배경에 밝은 라벤더 버튼과 로즈 핑크 포인트를 사용했습니다. 포스터 왼쪽에는 몰쉘의 여성 캐릭터가, 오른쪽에는 각 단계의 안내와 버튼이 표시됩니다.
 
@@ -10,16 +12,18 @@
 
 저장소 루트에서 앱을 먼저 게시하세요. 빌드 스크립트는 `artifacts\publish\MoleShell.exe`와 같은 폴더의 모든 파일 및 하위 폴더를 포함합니다. 설치 그림과 아이콘은 `assets\mascot.png`, `assets\MoleShell.ico`에서 가져옵니다.
 
-```powershell
-.\installer\build.ps1
-```
+| 설치 화면 | 빌드 명령 | 결과 파일 |
+| --- | --- | --- |
+| 한국어 | `.\installer\build.ps1` | `artifacts\MoleShell-Setup-x64.exe` |
+| 영어 | `.\installer\build.ps1 -Language en` | `artifacts\MoleShell-Setup-x64-en.exe` |
 
 `-Rsi` 인수, `RSI_EXE` 환경 변수, 이웃 저장소의 `..\rs-installer\target\release\rsi.exe`, PATH의 `rsi.exe` 순으로 도구를 찾습니다. PowerShell 5.1과 7에서 실행할 수 있습니다. 패키지를 처음 만들 때는 Windows PowerShell 5.1과 .NET Framework 4.8을 사용해 로컬 개발용 인증서를 생성합니다.
 
-스크립트는 프로젝트 검사와 EXE 빌드 후 서명 인증서 지문 및 SHA-256을 대조합니다. 결과 파일은 **`artifacts\MoleShell-Setup-x64.exe`**입니다. 빌드만 실행해도 설치되거나 앱이 실행되지는 않습니다.
+두 언어를 빌드할 때는 위 명령을 하나씩 실행하세요. 스크립트는 프로젝트 검사와 EXE 빌드 후 서명 인증서 지문, SHA-256, 설치 언어를 대조합니다. 빌드 과정에서는 앱을 설치하거나 실행하지 않습니다.
 
-- `installer\.inputs`는 빌드 중에만 존재합니다. 강제 종료 후 남았다면 해당 폴더가 이전 빌드의 임시 파일만 담고 있는지 확인한 뒤 정리하세요.
-- `installer\.rs-installer`에 보관되는 개발용 서명 키는 커밋하거나 배포하지 마세요. 같은 사용자가 이 키를 유지해야 후속 빌드로 기존 설치를 업데이트할 수 있습니다.
+- [installer.ko.json](installer.ko.json)에서 버전과 공통 설정, 한국어 문구를 관리합니다. 영어 빌드 시 [strings.en.json](strings.en.json)에서 단계별 번역을 읽습니다.
+- `installer\installer.json`과 `installer\.inputs`는 빌드 중에만 존재합니다. 다른 빌드가 진행 중이거나 이 경로가 이미 있으면 덮어쓰지 않고 중단합니다. 강제 종료 후 파일이 남았다면 이전 빌드의 임시 파일인지 확인한 뒤 정리하세요.
+- 두 설치 파일은 동일한 앱 ID와 서명 키를 사용합니다. `installer\.rs-installer`에 보관되는 개발용 서명 키는 커밋하거나 배포하지 마세요. 같은 사용자가 이 키를 유지해야 후속 빌드로 기존 설치를 업데이트할 수 있습니다.
 - 개발용 자체 서명은 Windows에서 신뢰되지 않을 수 있습니다. 정식 배포용 인증서는 [RS Installer 서명 안내](https://github.com/pnpcrow/rs-installer/blob/main/docs/signing.md)에 따라 설정하세요.
 
 ## 설치 전 확인

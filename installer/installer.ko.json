@@ -6,7 +6,7 @@
   "app": {
     "id": "dev.pnpcrow.moleshell",
     "name": "MoleShell",
-    "version": "0.1.0",
+    "version": "0.2.0",
     "publisher": "pnpcrow",
     "description": "PowerShell과 CMD를 탭으로 열고, 창을 닫은 뒤에도 트레이에서 SSH 터널을 유지하세요.",
     "install_dir": "MoleShell"
