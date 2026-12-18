@@ -7,6 +7,12 @@
     "auto_detect": true,
     "show_selector": true
   },
+  "autoupdate": {
+    "executable": "MoleShell.exe",
+    "notice": "먼저 작업을 저장하세요. 몰쉘이 종료 요청 후 15초 안에 닫히지 않으면 강제 종료합니다. 터미널 세션과 SSH 터널이 끊깁니다.",
+    "timeout_secs": 15,
+    "force_close": true
+  },
   "app": {
     "id": "dev.pnpcrow.moleshell",
     "name": "MoleShell",
@@ -43,12 +49,12 @@
     {
       "kind": "directory",
       "title": "설치 위치 선택",
-      "body": "현재 Windows 계정에만 몰쉘을 설치합니다."
+      "body": "현재 Windows 계정에만 몰쉘을 설치하고 시작 메뉴 바로가기와 moleshell:// 링크를 등록합니다. 로그인 시 자동 시작은 앱 설정에서 켤 수 있습니다."
     },
     {
       "kind": "review",
       "title": "설치 내용 확인",
-      "body": "시작 메뉴 바로가기와 moleshell:// 링크를 등록합니다.\n로그인 시 자동 시작은 앱 설정에서 켤 수 있습니다.",
+      "body": "먼저 작업을 저장하세요. 몰쉘이 종료 요청 후 15초 안에 닫히지 않으면 강제 종료합니다. 터미널 세션과 SSH 터널이 끊깁니다.",
       "next": "설치"
     },
     {

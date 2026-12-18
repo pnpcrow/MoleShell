@@ -43,16 +43,30 @@ function Assert-WizardTranslation([string]$Tag) {
 }
 
 function Test-InstallerPlans([string]$Package, $Project) {
+    $policy = $Project.autoupdate
+    if ($policy.executable -cne 'MoleShell.exe' -or $policy.timeout_secs -ne 15 -or !$policy.force_close) {
+        throw 'Unexpected app shutdown or restart settings in the signed installer.'
+    }
     # The current user may have an older, newer or identical version installed.
     # Language changes must leave the detected action and installation targets intact.
     $default = Invoke-RsInstaller plan $Package
     foreach ($locale in 'ko-KR', 'en-US', 'ja-JP') {
         $plan = Invoke-RsInstaller plan $Package --language $locale
         $tag = $locale.Split('-')[0]
-        $description = if ($tag -eq 'ko') {
-            $Project.app.description
+        if ($tag -eq 'ko') {
+            $description = $Project.app.description
+            $notice = $policy.notice
+            $review = ($Project.steps | Where-Object kind -eq 'review').body
         } else {
-            $Project.localization.translations.$tag.strings.'app.description'
+            $strings = $Project.localization.translations.$tag.strings
+            $description = $strings.'app.description'
+            $notice = $strings.'autoupdate.notice'
+            $review = $strings.'step.review.body'
+        }
+        # Interactive maintenance displays the review step. Only --autoupdate
+        # shows the separate notice. Both must warn about the same timeout.
+        if (!$notice -or $review -cne $notice -or $notice -notmatch "(?<!\d)$($policy.timeout_secs)(?!\d)") {
+            throw "Missing or inconsistent shutdown warning for $locale."
         }
         if ($plan.language -cne $tag -or $plan.app.description -cne $description) {
             throw "Unexpected installer translation for $locale."
