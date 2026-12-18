@@ -6,7 +6,7 @@
 
 ![MoleShell home screen in English](home-en.png)
 
-Run `MoleShell-Setup-x64.exe` and choose **English** in the upper-right corner of the [first screen](../installer/preview-en.png). The same installer supports Korean and Japanese. Updates and repairs start in the language used during installation.
+[Download the Windows x64 installer](https://github.com/pnpcrow/MoleShell/releases/latest/download/MoleShell-Setup-x64.exe), run it and choose **English** in the upper-right corner of the [first screen](../installer/preview-en.png). The same installer supports Korean and Japanese. Updates and repairs start in the language used during installation.
 
 The app has its own language setting. Open **Settings** with **Ctrl+,** and choose **Display language → English**. The default follows the Windows display language and falls back to English.
 
@@ -19,7 +19,7 @@ The app has its own language setting. Open **Settings** with **Ctrl+,** and choo
 
 ![MoleShell の日本語ホーム画面](home-ja.png)
 
-`MoleShell-Setup-x64.exe` を実行し、[最初の画面](../installer/preview-ja.png)の右上で **日本語** を選びます。同じファイルで韓国語と英語も選べます。更新や修復の際は、前回のインストールで選んだ言語が優先されます。
+[Windows x64 用インストーラー](https://github.com/pnpcrow/MoleShell/releases/latest/download/MoleShell-Setup-x64.exe)をダウンロードして実行し、[最初の画面](../installer/preview-ja.png)の右上で **日本語** を選びます。同じファイルで韓国語と英語も選べます。更新や修復の際は、前回のインストールで選んだ言語が優先されます。
 
 アプリの表示言語は個別に設定できます。**Ctrl+,** で設定を開き、**表示言語 → 日本語** を選択します。初期設定では Windows の表示言語に従い、対応していない言語の場合は英語で表示します。
 

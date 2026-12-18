@@ -40,7 +40,11 @@ try {
         }
         Remove-Item -LiteralPath $previous.FullName -Recurse -Force
     }
-    Invoke-BuildCommand dotnet publish src/MoleShell -c Release -r win-x64 --self-contained true -o $publish '-p:DebugType=None' -warnaserror
+    # Keep publish intermediates separate from the test build. Otherwise MSBuild
+    # can reuse a DLL with the local PDB path embedded in its debug directory.
+    Invoke-BuildCommand dotnet publish src/MoleShell -c Release -r win-x64 --self-contained true -o $publish `
+        '-p:IntermediateOutputPath=obj/publish/win-x64/' '-p:DebugType=None' '-p:DebugSymbols=false' `
+        "-p:PathMap=$repo=/_/MoleShell" -warnaserror
 
     # Preserve the notices from the exact redistributables resolved by the SDK.
     $notices = New-Item -ItemType Directory -Path (Join-Path $publish 'notices') -Force

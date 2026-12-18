@@ -41,6 +41,17 @@
 - 기존 언어별 설치 파일과 같은 앱 ID와 서명 키를 사용합니다. `installer\.rs-installer`에 보관되는 개발용 서명 키는 커밋하거나 배포하지 마세요. 같은 사용자가 이 키를 유지해야 후속 빌드로 기존 설치를 업데이트할 수 있습니다.
 - 개발용 자체 서명은 Windows에서 신뢰되지 않을 수 있습니다. 정식 배포용 인증서는 [RS Installer 서명 안내](https://github.com/pnpcrow/rs-installer/blob/main/docs/signing.md)에 따라 설정하세요.
 
+## GitHub Releases에 게시하기
+
+v0.2.0부터 새 버전마다 `vX.Y.Z` 태그로 [GitHub Releases](https://github.com/pnpcrow/MoleShell/releases)에 설치 파일과 SHA-256 파일을 함께 게시합니다. 서명 키는 빌드하는 Windows PC에 보관합니다.
+
+1. 앱 프로젝트, `package.json`과 잠금 파일, `installer.ko.json`의 버전을 맞추고 [릴리스 노트](../docs/releases/v0.2.0.md)를 참고해 `docs/releases/vX.Y.Z.md`를 작성합니다.
+2. 변경 사항을 커밋하고 `main`에 푸시합니다. GitHub CLI에 저장소 쓰기 권한이 있는 계정으로 로그인합니다.
+3. 서명용 PC의 저장소 루트에서 PowerShell 7로 `.\scripts\release.ps1 -Build`를 실행합니다. 기본적으로 이웃 저장소 `..\rs-installer`의 소스를 Cargo로 빌드하며 컴파일러에 기록되는 사용자 폴더 경로를 치환합니다. 이미 준비한 도구가 있다면 `-Rsi`로 지정할 수 있습니다. 앱 통합 테스트와 패키징이 끝나면 버전, 서명 인증서 지문, 설치 파일 해시, 원격 커밋과 태그를 확인합니다.
+4. 설치 화면을 확인한 뒤 `.\scripts\release.ps1 -Publish`로 게시합니다. 스크립트가 현재 커밋에 태그를 만들고 업로드된 두 파일의 해시를 대조합니다. 이미 있는 태그에는 덮어쓰지 않습니다.
+
+`-Build -Publish`를 함께 지정하면 빌드부터 게시까지 순서대로 실행합니다. 일반 개발 빌드와 커밋은 릴리스를 게시하지 않습니다.
+
 ## 설치 전 확인
 
 다음 두 명령은 앱을 설치하지 않고 서명 및 설치 계획을 확인합니다.

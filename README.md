@@ -1,6 +1,6 @@
 # MoleShell · 몰쉘
 
-[English](docs/languages.md#english) · [日本語](docs/languages.md#日本語)
+[Windows x64 설치 파일 다운로드](https://github.com/pnpcrow/MoleShell/releases/latest/download/MoleShell-Setup-x64.exe) · [릴리스 노트 및 SHA-256](https://github.com/pnpcrow/MoleShell/releases/latest) · [English](docs/languages.md#english) · [日本語](docs/languages.md#日本語)
 
 PowerShell과 CMD를 한 창의 탭으로 실행하는 Windows 트레이 터미널입니다. 자주 쓰는 명령을 프로필에 저장하고 로그인, 앱 실행 또는 외부 이벤트에 맞춰 세션을 열고 닫을 수 있습니다.
 
@@ -80,5 +80,7 @@ dotnet run --project src/MoleShell
 결과는 `artifacts\publish\MoleShell.exe`와 세 언어가 모두 포함된 `artifacts\MoleShell-Setup-x64.exe`입니다. 설치 파일 옆에 SHA-256 확인용 `.sha256` 파일도 생성됩니다. 게시 폴더로 실행할 때는 해당 폴더 전체를 유지하세요. 설치 파일은 로컬 개발용 인증서로 서명되며 Windows에서 게시자 경고가 표시될 수 있습니다. 제거 전에는 앱 설정에서 로그인 자동 시작을 끄고 트레이에서 종료하세요.
 
 실제 셸, 하위 프로세스 정리, 이벤트 전달, 앱 감시, 트레이 상태의 세션 유지와 WebView2 탭 동작을 시험합니다. 문서의 터미널 화면은 실제 PowerShell에서 출력한 데모입니다. 화면을 다시 캡처하려면 `dotnet run --project tests/ViewSmoke -c Release -- --screenshots artifacts/screenshots`를 실행하세요.
+
+v0.2.0부터 새 버전을 배포할 때는 [GitHub Releases 게시 절차](installer/README.md#github-releases에-게시하기)에 따라 설치 파일과 체크섬을 함께 올립니다.
 
 [Windows 터미널 구현 조사와 설계](docs/architecture.md) · [rs-installer 빌드와 제거](installer/README.md) · [캐릭터 원화](assets/mascot.png) · [아이콘 원본](assets/icon.svg)
