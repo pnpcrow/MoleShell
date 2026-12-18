@@ -1,5 +1,7 @@
 # MoleShell · 몰쉘
 
+[English](docs/languages.md#english) · [日本語](docs/languages.md#日本語)
+
 PowerShell과 CMD를 한 창의 탭으로 실행하는 Windows 트레이 터미널입니다. 자주 쓰는 명령을 프로필에 저장하고 로그인, 앱 실행 또는 외부 이벤트에 맞춰 세션을 열고 닫을 수 있습니다.
 
 ![몰쉘 시작 화면](docs/home.png)
@@ -9,6 +11,14 @@ PowerShell과 CMD를 한 창의 탭으로 실행하는 Windows 트레이 터미�
 1. Windows 10/11 x64에서 `MoleShell-Setup-x64.exe`를 실행합니다. .NET 런타임이 포함되어 있으며 [Microsoft Edge WebView2 런타임](https://developer.microsoft.com/microsoft-edge/webview2/)이 필요합니다. 기본 설치 위치는 `%LOCALAPPDATA%\Programs\MoleShell`입니다.
 2. 시작 메뉴에서 **MoleShell**을 열고 **PowerShell** 또는 **명령 프롬프트**를 누릅니다. 자동 선택은 PowerShell 7을 먼저 찾고, 없으면 Windows PowerShell을 사용합니다. 상단의 펼침 버튼으로 버전을 직접 고를 수도 있습니다.
 3. 창의 닫기 버튼은 몰쉘을 트레이로 숨깁니다. 아이콘을 한 번 누르거나 앱을 다시 실행하면 같은 탭이 열립니다. **탭 닫기**는 해당 셸과 하위 프로그램을 종료합니다. 트레이 아이콘을 우클릭하고 **몰쉘 종료**를 선택하면 모든 세션이 종료됩니다.
+
+업데이트할 때는 진행 중인 작업을 저장하고 트레이에서 **몰쉘 종료**를 선택한 후 새 설치 파일을 실행하세요. 완전히 종료하면 SSH 터널을 포함한 실행 중 세션이 끊깁니다. 기존 프로필과 자동 실행 조건은 그대로 유지됩니다.
+
+## 표시 언어
+
+오른쪽 위 톱니바퀴 또는 `Ctrl+,`로 [설정](docs/settings.png)을 열고 **표시 언어**에서 한국어, English, 日本語 중 하나를 선택합니다. 기본값인 **Windows 설정 따르기**는 Windows 표시 언어를 사용하며, 지원하지 않는 언어에서는 영어로 표시됩니다.
+
+변경 사항은 탭과 프로필, 트레이 메뉴, 몰쉘 알림에 바로 적용됩니다. 실행 중인 셸과 입력 중인 명령은 유지됩니다. 언어 선택은 `%LOCALAPPDATA%\MoleShell\language.txt`에 별도로 저장합니다. 셸 출력과 Windows 자체 대화상자의 일부 문구는 해당 프로그램과 운영체제의 언어를 따릅니다.
 
 | 단축키 | 동작 |
 | --- | --- |
@@ -67,7 +77,7 @@ dotnet run --project src/MoleShell
 .\scripts\build.ps1 -Test -Installer
 ```
 
-결과는 `artifacts\publish\MoleShell.exe`와 `artifacts\MoleShell-Setup-x64.exe`입니다. 게시 폴더로 실행할 때는 해당 폴더 전체를 유지하세요. 설치 파일은 로컬 개발용 인증서로 서명되며 Windows에서 게시자 경고가 표시될 수 있습니다. 제거 전에는 앱 설정에서 로그인 자동 시작을 끄고 트레이에서 종료하세요.
+결과는 `artifacts\publish\MoleShell.exe`와 `artifacts\MoleShell-Setup-x64.exe`입니다. 이어서 `.\installer\build.ps1 -Language en`을 실행하면 `artifacts\MoleShell-Setup-x64-en.exe`도 생성됩니다. 두 설치 파일에는 같은 다국어 앱이 들어 있습니다. 게시 폴더로 실행할 때는 해당 폴더 전체를 유지하세요. 설치 파일은 로컬 개발용 인증서로 서명되며 Windows에서 게시자 경고가 표시될 수 있습니다. 제거 전에는 앱 설정에서 로그인 자동 시작을 끄고 트레이에서 종료하세요.
 
 실제 셸, 하위 프로세스 정리, 이벤트 전달, 앱 감시, 트레이 상태의 세션 유지와 WebView2 탭 동작을 시험합니다. 문서의 터미널 화면은 실제 PowerShell에서 출력한 데모입니다. 화면을 다시 캡처하려면 `dotnet run --project tests/ViewSmoke -c Release -- --screenshots artifacts/screenshots`를 실행하세요.
 

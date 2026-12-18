@@ -1,0 +1,25 @@
+# MoleShell
+
+[한국어](../README.md) · [English](#english) · [日本語](#日本語)
+
+## English
+
+![MoleShell home screen in English](home-en.png)
+
+Use `MoleShell-Setup-x64-en.exe` for the English setup wizard. Both installers include the same Windows x64 app. Open **Settings** with **Ctrl+,** and choose **Display language → English**. The default follows the Windows display language and falls back to English.
+
+- Open PowerShell or Command Prompt from Home. Closing the window keeps sessions running. Click the tray icon to return.
+- Choose **Create a profile** to save a command. Leave the command blank to start an interactive shell. Use automation to start a session when MoleShell starts, when another app opens, or when you send a named event.
+- Changing the interface language preserves open tabs and commands. Shell output follows the shell's own language settings.
+- Before upgrading, save your work and choose **Quit MoleShell** from the tray menu. Quitting ends all sessions, including SSH tunnels.
+
+## 日本語
+
+![MoleShell の日本語ホーム画面](home-ja.png)
+
+インストーラーは英語版と韓国語版のどちらを選んでも、日本語のアプリを利用できます。**Ctrl+,** で設定を開き、**表示言語 → 日本語** を選択します。初期設定では Windows の表示言語に従い、対応していない言語の場合は英語で表示します。
+
+- ホームから PowerShell またはコマンド プロンプトを開きます。ウィンドウを閉じてもセッションは続きます。トレイのアイコンをクリックすると、元のタブに戻れます。
+- **プロファイルを作成** でコマンドを保存できます。空欄にすると対話型シェルが開きます。MoleShell の起動時、指定したアプリの起動時、またはイベントの受信時に自動実行できます。
+- 表示言語を変更しても、開いているタブや入力中のコマンドはそのままです。シェルの出力言語はシェル側の設定に従います。
+- 更新する前に作業を保存し、トレイのメニューから **MoleShell を終了** を選択してください。SSH トンネルを含むすべてのセッションが終了します。
