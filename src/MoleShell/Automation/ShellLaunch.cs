@@ -13,19 +13,19 @@ public sealed record ShellLaunch(string Executable, string Arguments, string Wor
             ? Environment.GetFolderPath(Environment.SpecialFolder.UserProfile)
             : Path.GetFullPath(Environment.ExpandEnvironmentVariables(directory));
         if (!Directory.Exists(workingDirectory))
-            throw new DirectoryNotFoundException($"시작 폴더를 찾을 수 없습니다. {workingDirectory}");
+            throw new DirectoryNotFoundException($"{UiText.MissingDirectory} {workingDirectory}");
 
         var windowsPowerShell = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe");
         var executable = profile.Shell switch
         {
             "auto" => FindPwsh() ?? windowsPowerShell,
-            "pwsh" => FindPwsh() ?? throw new FileNotFoundException("PowerShell 7(pwsh.exe)을 찾을 수 없습니다."),
+            "pwsh" => FindPwsh() ?? throw new FileNotFoundException(UiText.MissingPowerShell),
             "powershell" => windowsPowerShell,
             "cmd" => Path.Combine(Environment.SystemDirectory, "cmd.exe"),
-            _ => throw new ArgumentException("지원하지 않는 셸입니다.")
+            _ => throw new ArgumentException(UiText.InvalidShell)
         };
         if (!File.Exists(executable))
-            throw new FileNotFoundException($"셸 실행 파일을 찾을 수 없습니다. {executable}");
+            throw new FileNotFoundException($"{UiText.MissingShell} {executable}");
 
         // /S /C strips only the enclosing pair of quotes. Retain the user's
         // original inner quoting, including a quoted executable as the first token.

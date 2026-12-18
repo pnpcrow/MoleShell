@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using System.Globalization;
 using MoleShell;
 using MoleShell.Activation;
 using MoleShell.Automation;
@@ -26,6 +27,7 @@ internal static class Program
         var shells = new List<Process>();
         try
         {
+            CheckLanguage(folder.FullName);
             File.Copy(Path.Combine(AppContext.BaseDirectory, "DesktopSmoke.exe"), app);
             RunHost(folder.FullName, app, shells);
             Check(shells.All(p => p.WaitForExit(5000)), "Quit left a PowerShell process alive");
@@ -40,6 +42,60 @@ internal static class Program
                 file.Delete();
             folder.Delete();
         }
+    }
+
+    private static void CheckLanguage(string directory)
+    {
+        var culture = CultureInfo.CurrentCulture;
+        var uiCulture = CultureInfo.CurrentUICulture;
+        foreach (var (name, expected) in new[] { ("ko-KR", "ko"), ("ja-JP", "ja"), ("en-GB", "en"), ("fr-FR", "en") })
+            Check(UiText.Resolve("auto", CultureInfo.GetCultureInfo(name)) == expected, $"Automatic language for {name}");
+
+        var settings = new Preferences(directory);
+        Check(settings.ReadLanguage() == "auto", "Default language");
+        var profile = new Profile
+        {
+            Name = "DB 개발・開発 {0}", StartEvent = "Db.On", Shell = "powershell", Command = "Start-Sleep -Seconds 90"
+        };
+        settings.Save([profile]);
+        var original = File.ReadAllBytes(Path.Combine(directory, "profiles.json"));
+        using var session = new Session(profile, true, () => UiText.Event(profile.StartEvent), (_, _) => { });
+        using var process = Process.GetProcessById(session.Pid);
+        foreach (var (language, menu, reason, error) in new[]
+        {
+            ("ja", "MoleShell を開く", "イベント · Db.On", "対応していないシェルです。"),
+            ("ko", "몰쉘 열기", "이벤트 · Db.On", "지원하지 않는 셸입니다."),
+            ("en", "Open MoleShell", "Event · Db.On", "Unsupported shell.")
+        })
+        {
+            settings.SaveLanguage(language);
+            var loaded = new Preferences(directory).ReadLanguage();
+            UiText.Select(loaded);
+            Check(loaded == language && UiText.Locale == language && UiText.Open == menu, "Persistent language");
+            Check(session.Reason == reason && session.Name == profile.Name && !process.HasExited, "Live label and profile");
+            try
+            {
+                Profile.Normalize([profile with { Shell = "invalid" }]);
+                throw new Exception("Invalid shell accepted");
+            }
+            catch (ArgumentException e) { Check(e.Message == error, "Translated validation"); }
+        }
+        session.Dispose();
+        Check(process.WaitForExit(5000), "Language test session cleanup");
+        Check(UiText.Running(1).Contains("1 session running") && UiText.Running(2).Contains("2 sessions running"), "Plural");
+        try
+        {
+            settings.SaveLanguage("unknown");
+            throw new Exception("Invalid language accepted");
+        }
+        catch (ArgumentException) { Check(settings.ReadLanguage() == "en", "Rejected setting overwrote language"); }
+        File.WriteAllText(Path.Combine(directory, "language.txt"), "not-a-language");
+        Check(settings.ReadLanguage() == "auto", "Damaged setting fallback");
+        settings.SaveLanguage("auto");
+        UiText.Select(settings.ReadLanguage());
+        Check(CultureInfo.CurrentCulture == culture && CultureInfo.CurrentUICulture == uiCulture, "Changed shell culture");
+        Check(original.SequenceEqual(File.ReadAllBytes(Path.Combine(directory, "profiles.json"))), "Language changed profile JSON");
+        Console.WriteLine("PASS  Native localization, storage, live session labels and culture isolation");
     }
 
     private static void RunHost(string directory, string app, List<Process> shells)

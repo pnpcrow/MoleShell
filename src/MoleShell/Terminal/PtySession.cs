@@ -28,7 +28,7 @@ public sealed class PtySession : IDisposable
         int cols, int rows, Action<string> output, Action<int> exited)
     {
         if (!OperatingSystem.IsWindowsVersionAtLeast(10, 0, 17763))
-            throw new PlatformNotSupportedException("ConPTY는 Windows 10 버전 1809 이상에서 지원됩니다.");
+            throw new PlatformNotSupportedException(UiText.UnsupportedWindows);
         return new PtySession(executable, arguments, workingDirectory, cols, rows, output, exited);
     }
 
@@ -90,7 +90,7 @@ public sealed class PtySession : IDisposable
             if (_stopping)
                 return;
             if (_pending.Count >= 4096 || Encoding.UTF8.GetByteCount(data) > MaxQueuedBytes - _queuedBytes)
-                throw new InvalidOperationException("터미널 입력이 너무 많습니다. 잠시 후 더 작은 단위로 입력해 주세요.");
+                throw new InvalidOperationException(UiText.InputFull);
             byte[] bytes = Encoding.UTF8.GetBytes(data);
             _pending.Enqueue(bytes);
             _queuedBytes += bytes.Length;

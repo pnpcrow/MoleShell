@@ -17,6 +17,7 @@ internal sealed partial class MainWindow : Form
     private readonly Timer _flush = new() { Interval = 20 };
     private readonly NotifyIcon _tray;
     private readonly ContextMenuStrip _menu = new();
+    private readonly ToolStripMenuItem _open = new(), _newPowerShell = new(), _newCmd = new(), _quit = new();
     private bool _quitting, _polling, _ready;
     private string? _notice;
     private WebView2? _web;
@@ -28,6 +29,7 @@ internal sealed partial class MainWindow : Form
     {
         _directory = directory;
         _settings = new Preferences(directory, user);
+        ApplyLanguage(_settings.ReadLanguage());
         Text = "MoleShell";
         BackColor = Color.FromArgb(23, 22, 36);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
@@ -47,23 +49,32 @@ internal sealed partial class MainWindow : Form
 
         _tray = new NotifyIcon { Icon = Icon, Text = "MoleShell", ContextMenuStrip = _menu, Visible = showTray };
         _tray.MouseClick += (_, e) => { if (e.Button == MouseButtons.Left) Reveal(); };
-        _menu.Items.Add("몰쉘 열기", null, (_, _) => Reveal());
-        _menu.Items.Add("새 PowerShell", null, (_, _) => Quick("auto"));
-        _menu.Items.Add("새 CMD", null, (_, _) => Quick("cmd"));
-        _menu.Items.Add(new ToolStripSeparator());
-        _menu.Items.Add("몰쉘 종료", null, (_, _) => Quit());
+        _open.Click += (_, _) => Reveal();
+        _newPowerShell.Click += (_, _) => Quick("auto");
+        _newCmd.Click += (_, _) => Quick("cmd");
+        _quit.Click += (_, _) => Quit();
+        _menu.Items.AddRange(new ToolStripItem[] { _open, _newPowerShell, _newCmd, new ToolStripSeparator(), _quit });
         _poll.Tick += async (_, _) => await PollAsync();
         _flush.Tick += (_, _) => Flush();
         VisibleChanged += (_, _) => UpdateFlush();
         Activated += (_, _) => Post(new { type = "focus" });
     }
 
+    private void ApplyLanguage(string language)
+    {
+        UiText.Select(language);
+        _open.Text = UiText.Open;
+        _newPowerShell.Text = UiText.NewPowerShell;
+        _newCmd.Text = UiText.NewCmd;
+        _quit.Text = UiText.Quit;
+    }
+
     public void Start(LaunchRequest request)
     {
         try { _settings.Load(); }
-        catch (Exception e) { Error("프로필을 불러오지 못했습니다. " + e.Message); }
+        catch (Exception e) { Error($"{UiText.LoadFailed} {e.Message}"); }
         foreach (var profile in _settings.Profiles.Where(p => p.Enabled && p.OnStartup))
-            Open(profile, true, "몰쉘 시작");
+            Open(profile, true, UiText.Startup);
         Receive(request);
         _poll.Start();
         _ = PollAsync();
@@ -85,7 +96,7 @@ internal sealed partial class MainWindow : Form
         foreach (var profile in _settings.Profiles.Where(p => p.Enabled))
         {
             if (NamedEvent.Matches(profile.StartEvent, request.Event))
-                Open(profile, true, "이벤트 · " + request.Event);
+                Open(profile, true, () => UiText.Event(request.Event));
             else if (NamedEvent.Matches(profile.StopEvent, request.Event))
                 StopProfile(profile.Id);
         }
@@ -104,11 +115,11 @@ internal sealed partial class MainWindow : Form
             {
                 var p = _settings.Profiles.FirstOrDefault(p => p.Id == trigger.Profile.Id);
                 if (p == null || !p.Enabled || p.Process != trigger.Profile.Process) continue;
-                if (trigger.Start) Open(p, true, Path.GetFileName(p.Process));
+                if (trigger.Start) Open(p, true, () => Path.GetFileName(p.Process));
                 else if (p.StopOnExit) StopProfile(p.Id);
             }
         }
-        catch (Exception e) { Error("앱 감시 오류 · " + e.Message); }
+        catch (Exception e) { Error($"{UiText.MonitorFailed} {e.Message}"); }
         finally { _polling = false; }
     }
 
@@ -125,10 +136,10 @@ internal sealed partial class MainWindow : Form
     private void Quick(string shell)
     {
         Reveal();
-        Open(new Profile { Shell = shell }, false, "직접 실행", true);
+        Open(new Profile { Shell = shell }, false, UiText.Manual, true);
     }
 
-    private void Open(Profile profile, bool saved, string reason, bool focus = false)
+    private void Open(Profile profile, bool saved, Func<string> reason, bool focus = false)
     {
         var previous = saved ? _sessions.Find(s => s.ProfileId == profile.Id) : null;
         if (previous is { Running: true })
@@ -145,13 +156,17 @@ internal sealed partial class MainWindow : Form
                 s.MarkExited(code);
                 State();
                 if (code != 0 && !Visible)
-                    _tray.ShowBalloonTip(4000, "MoleShell", $"{s.Name} 세션 종료 · 코드 {code}", ToolTipIcon.Warning);
+                    _tray.ShowBalloonTip(4000, "MoleShell", UiText.Exited(s.Name, code), ToolTipIcon.Warning);
             }));
             if (previous != null) Remove(previous);
             _sessions.Add(session);
             State(focus ? session.Id : null);
         }
-        catch (Exception e) { Error($"{profile.Name} 실행 실패 · {e.Message}"); }
+        catch (Exception e)
+        {
+            var name = saved ? profile.Name : profile.Shell == "cmd" ? "CMD" : "PowerShell";
+            Error($"{UiText.SessionFailed(name)} {e.Message}");
+        }
     }
 
     private void StopProfile(string id)
@@ -172,9 +187,7 @@ internal sealed partial class MainWindow : Form
     internal void Quit(bool confirm = true)
     {
         var count = _sessions.Count(s => s.Running);
-        if (confirm && count > 0 && MessageBox.Show(
-            $"실행 중인 세션 {count}개와 하위 프로그램을 모두 종료할까요?", "몰쉘 종료",
-            MessageBoxButtons.YesNo, MessageBoxIcon.Warning, MessageBoxDefaultButton.Button2) != DialogResult.Yes)
+        if (confirm && count > 0 && !Dialogs.Confirm(Visible ? this : null, UiText.Quit, UiText.ConfirmQuit(count), UiText.Quit))
             return;
         _quitting = true;
         Close();

@@ -48,17 +48,17 @@ internal sealed partial class MainWindow
             core.ProcessFailed += (_, e) =>
             {
                 if (e.ProcessFailedKind is CoreWebView2ProcessFailedKind.BrowserProcessExited or
-                    CoreWebView2ProcessFailedKind.RenderProcessExited) OnUi(() => ViewFailed(view, "화면 프로세스가 중단됐습니다."));
+                    CoreWebView2ProcessFailedKind.RenderProcessExited) OnUi(() => ViewFailed(view, UiText.ViewStopped));
             };
             core.NavigationCompleted += (_, e) =>
             {
-                if (!e.IsSuccess) OnUi(() => ViewFailed(view, "화면 리소스를 읽을 수 없습니다."));
+                if (!e.IsSuccess) OnUi(() => ViewFailed(view, UiText.ResourcesMissing));
             };
             core.Navigate(Origin);
         }
         catch (Exception e)
         {
-            if (!_quitting) ViewFailed(view, "WebView2 런타임과 앱 파일을 확인해 주세요.\n" + e.Message);
+            if (!_quitting) ViewFailed(view, $"{UiText.CheckRuntime}\n{e.Message}");
         }
     }
 
@@ -70,7 +70,7 @@ internal sealed partial class MainWindow
         _web = null;
         view.Dispose();
         Hide();
-        MessageBox.Show(message + "\n트레이 아이콘을 눌러 다시 열 수 있습니다.", "MoleShell", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+        Dialogs.Warn($"{message}\n{UiText.Reopen}");
     }
 
     private void UpdateFlush() => _flush.Enabled = Visible && _ready && !_quitting && _sessions.Count > 0;
@@ -94,12 +94,13 @@ internal sealed partial class MainWindow
     private void State(string? focus = null, bool saved = false)
     {
         int count = _sessions.Count(s => s.Running);
-        _tray.Text = count == 0 ? "MoleShell" : $"MoleShell · 세션 {count}개 실행 중";
+        _tray.Text = count == 0 ? "MoleShell" : UiText.Running(count);
         UpdateFlush();
         if (!_ready) return;
         Post(new
         {
             type = "state", focus, saved, login = _settings.LoginEnabled,
+            language = UiText.Language, locale = UiText.Locale,
             windowsBuild = Environment.OSVersion.Version.Build,
             profiles = _settings.Profiles,
             sessions = _sessions.Select(s => new { s.Id, s.Name, s.ProfileId, s.Shell, s.Pid, s.ExitCode, s.Reason })
@@ -139,11 +140,11 @@ internal sealed partial class MainWindow
                     break;
                 case "run":
                     var profile = _settings.Profiles.Single(p => p.Id == TextOf("id"));
-                    Open(profile, true, "직접 실행", true);
+                    Open(profile, true, UiText.Manual, true);
                     break;
                 case "save":
                     var next = message.GetProperty("profile").Deserialize<Profile>(Preferences.Json)
-                        ?? throw new ArgumentException("프로필 내용을 확인해 주세요.");
+                        ?? throw new ArgumentException(UiText.InvalidProfile);
                     var profiles = _settings.Profiles.ToList();
                     var index = profiles.FindIndex(p => p.Id == next.Id);
                     if (index < 0) profiles.Add(next);
@@ -159,6 +160,12 @@ internal sealed partial class MainWindow
                     break;
                 case "login":
                     _settings.SetLogin(message.GetProperty("enabled").GetBoolean());
+                    State();
+                    break;
+                case "language":
+                    var language = TextOf("language");
+                    _settings.SaveLanguage(language);
+                    ApplyLanguage(language);
                     State();
                     break;
                 case "browse":
@@ -188,12 +195,12 @@ internal sealed partial class MainWindow
                 if (session.ProfileId is { } id)
                 {
                     var profile = _settings.Profiles.SingleOrDefault(p => p.Id == id) ?? session.Profile;
-                    Open(profile, true, "다시 실행", true);
+                    Open(profile, true, UiText.Restart, true);
                 }
                 else
                 {
                     Remove(session);
-                    Open(session.Profile, false, "다시 실행", true);
+                    Open(session.Profile, false, UiText.Restart, true);
                     State();
                 }
                 break;
@@ -212,11 +219,9 @@ internal sealed partial class MainWindow
             case "paste" when Visible && session.Running:
                 var data = Clipboard.GetText();
                 if (data.Length == 0) break;
-                if (data.Length > 250000) throw new ArgumentException("한 번에 25만 자 이하로 붙여넣어 주세요.");
+                if (data.Length > 250000) throw new ArgumentException(UiText.PasteTooLong);
                 if (data.Any(c => char.IsControl(c) && c != '\t') &&
-                    MessageBox.Show(this, "여러 줄 또는 제어 문자를 붙여넣으면 명령이 실행될 수 있습니다. 계속할까요?",
-                        "터미널에 붙여넣기", MessageBoxButtons.YesNo, MessageBoxIcon.Warning,
-                        MessageBoxDefaultButton.Button2) != DialogResult.Yes) break;
+                    !Dialogs.Confirm(this, UiText.PasteTitle, UiText.ConfirmPaste, UiText.Paste)) break;
                 Post(new { type = "paste", session.Id, data });
                 break;
         }
@@ -226,12 +231,12 @@ internal sealed partial class MainWindow
     {
         if (field == "directory")
         {
-            using var folder = new FolderBrowserDialog { Description = "시작 폴더 선택", UseDescriptionForTitle = true };
+            using var folder = new FolderBrowserDialog { Description = UiText.ChooseDirectory, UseDescriptionForTitle = true };
             if (folder.ShowDialog(this) == DialogResult.OK) Post(new { type = "path", field, path = folder.SelectedPath });
         }
         else if (field == "process")
         {
-            using var app = new OpenFileDialog { Title = "감시할 앱 선택", Filter = "실행 파일 (*.exe)|*.exe" };
+            using var app = new OpenFileDialog { Title = UiText.ChooseProcess, Filter = $"{UiText.Executables} (*.exe)|*.exe" };
             if (app.ShowDialog(this) == DialogResult.OK) Post(new { type = "path", field, path = app.FileName });
         }
     }

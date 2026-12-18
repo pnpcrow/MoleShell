@@ -23,13 +23,15 @@ internal sealed class Session : IDisposable
     public bool Running => ExitCode == null;
     public int Pid => _pty.ProcessId;
     public string Name => ProfileId != null ? Profile.Name : Shell;
-    public string Reason { get; }
+    // Re-evaluate labels on every state update, including for existing tabs.
+    private readonly Func<string> _reason;
+    public string Reason => _reason();
 
-    public Session(Profile profile, bool saved, string reason, Action<Session, int> exited)
+    public Session(Profile profile, bool saved, Func<string> reason, Action<Session, int> exited)
     {
         Profile = profile;
         ProfileId = saved ? profile.Id : null;
-        Reason = reason;
+        _reason = reason;
         var launch = ShellLaunch.Resolve(profile);
         Shell = Path.GetFileNameWithoutExtension(launch.Executable).ToLowerInvariant() switch
         {
@@ -71,7 +73,7 @@ internal sealed class Session : IDisposable
             var data = new StringBuilder(Math.Min(_length, Packet));
             if (_truncated)
             {
-                data.Append("\x18\x1b[0m\r\n[몰쉘] 출력이 많아 이전 기록 일부를 생략했습니다.\r\n");
+                data.Append("\x18\x1b[0m\r\n").Append(UiText.Truncated).Append("\r\n");
                 _truncated = false;
             }
             while (data.Length < Packet && _pending.TryDequeue(out var part))

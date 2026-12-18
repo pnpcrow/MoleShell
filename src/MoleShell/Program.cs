@@ -25,7 +25,7 @@ internal static class Program
         }
         catch (Exception error)
         {
-            MessageBox.Show(error.Message, "MoleShell", MessageBoxButtons.OK, MessageBoxIcon.Error);
+            Dialogs.Warn($"{UiText.AppFailed}\n{error.Message}");
             return 1;
         }
     }

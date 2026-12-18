@@ -6,6 +6,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/MoleShell/UiText.cs" Link="UiText.cs" />
     <Compile Include="../../src/MoleShell/Terminal/*.cs" Link="Terminal/%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

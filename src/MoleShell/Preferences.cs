@@ -11,16 +11,50 @@ internal sealed class Preferences(string directory, RegistryKey? user = null)
     private const string ValueName = "MoleShell";
     private static readonly string LoginCommand = $"\"{Application.ExecutablePath}\" --background";
     private readonly string _file = Path.Combine(directory, "profiles.json");
+    private readonly string _languageFile = Path.Combine(directory, "language.txt");
     private readonly RegistryKey _user = user ?? Registry.CurrentUser;
 
     public Profile[] Profiles { get; private set; } = [];
+
+    // Read independently so a missing or damaged language preference can
+    // never prevent startup profiles from running (or vice versa).
+    public string ReadLanguage()
+    {
+        try
+        {
+            if (File.Exists(_languageFile) && new FileInfo(_languageFile).Length <= 32)
+            {
+                var language = File.ReadAllText(_languageFile).Trim();
+                if (UiText.Supports(language)) return language;
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { }
+        return "auto";
+    }
+
+    public void SaveLanguage(string language)
+    {
+        if (!UiText.Supports(language)) throw new ArgumentException(UiText.UnknownLanguage);
+        var temp = _languageFile + "." + Guid.NewGuid().ToString("N") + ".tmp";
+        try
+        {
+            Directory.CreateDirectory(directory);
+            File.WriteAllText(temp, language);
+            File.Move(temp, _languageFile, overwrite: true);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            throw new IOException(UiText.LanguageSaveFailed, ex);
+        }
+        finally { if (File.Exists(temp)) File.Delete(temp); }
+    }
 
     public void Load()
     {
         Directory.CreateDirectory(directory);
         if (!File.Exists(_file)) return;
         Profiles = Profile.Normalize(JsonSerializer.Deserialize<Profile[]>(File.ReadAllText(_file), Json)
-            ?? throw new JsonException("프로필 목록을 읽을 수 없습니다."));
+            ?? throw new JsonException(UiText.InvalidProfileList));
     }
 
     public void Save(IEnumerable<Profile> profiles)
@@ -52,7 +86,7 @@ internal sealed class Preferences(string directory, RegistryKey? user = null)
         using var run = _user.CreateSubKey(RunPath);
         if (enabled)
         {
-            if (LoginCommand.Length > 260) throw new InvalidOperationException("자동 시작에 등록할 실행 파일 경로가 너무 깁니다.");
+            if (LoginCommand.Length > 260) throw new InvalidOperationException(UiText.LoginPathTooLong);
             run.SetValue(ValueName, LoginCommand);
         }
         else if (LoginEnabled) run.DeleteValue(ValueName, false);

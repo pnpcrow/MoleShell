@@ -30,7 +30,7 @@ public sealed class SingleInstance : IDisposable
         using var identity = WindowsIdentity.GetCurrent();
         using var current = Process.GetCurrentProcess();
         _sessionId = current.SessionId;
-        var sid = identity.User?.Value ?? throw new InvalidOperationException("Windows 사용자 ID를 찾을 수 없습니다.");
+        var sid = identity.User?.Value ?? throw new InvalidOperationException(UiText.MissingUser);
         var scope = Encoding.UTF8.GetBytes($"{appId}:{sid}:{_sessionId}");
         PipeName = "MoleShell." + Convert.ToHexString(SHA256.HashData(scope));
 
@@ -49,7 +49,7 @@ public sealed class SingleInstance : IDisposable
         ArgumentNullException.ThrowIfNull(received);
         ObjectDisposedException.ThrowIf(_disposed != 0, this);
         if (!IsPrimary || Interlocked.Exchange(ref _listening, 1) != 0)
-            throw new InvalidOperationException("기본 인스턴스에서 한 번만 수신을 시작할 수 있습니다.");
+            throw new InvalidOperationException(UiText.AlreadyListening);
 
         var stop = _shutdown.Token;
         for (var i = 0; i < Listeners; i++)

@@ -7,6 +7,7 @@
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="../../src/MoleShell/UiText.cs" Link="UiText.cs" />
     <Compile Include="../../src/MoleShell/Activation/*.cs" Link="Activation/%(Filename)%(Extension)" />
     <Compile Include="../../src/MoleShell/Automation/NamedEvent.cs" Link="Automation/NamedEvent.cs" />
   </ItemGroup>
