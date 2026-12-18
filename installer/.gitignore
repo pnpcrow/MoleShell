@@ -1,0 +1,7 @@
+/.rs-installer/
+/.inputs/
+/dist/
+*.pfx
+*.dpapi
+*.key
+*.pem

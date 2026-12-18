@@ -1,0 +1,102 @@
+{
+  "format": 1,
+  "package_format": "exe",
+  "scope": "user",
+  "wizard_language": "ko",
+  "app": {
+    "id": "dev.pnpcrow.moleshell",
+    "name": "MoleShell",
+    "version": "0.1.0",
+    "publisher": "pnpcrow",
+    "description": "PowerShell과 CMD를 탭으로 열고, 창을 닫은 뒤에도 트레이에서 SSH 터널을 유지하세요.",
+    "install_dir": "MoleShell"
+  },
+  "icon": ".inputs/MoleShell.ico",
+  "theme": {
+    "layout": "poster",
+    "background": "#171624",
+    "foreground": "#F5F3FF",
+    "accent": "#C5A8FF",
+    "sidebar": "#FC76AE",
+    "backdrop": "image",
+    "background_image": ".inputs/mascot.png",
+    "image_fit": "contain",
+    "image_position": "auto",
+    "content_position": "right",
+    "welcome_art": "none",
+    "radius": 16,
+    "font": "Malgun Gothic",
+    "chromeless": true,
+    "resizable": true
+  },
+  "steps": [
+    {
+      "kind": "welcome",
+      "title": "몰쉘과 함께 시작하기",
+      "body": "{description}\n\n앱을 실행하려면 Microsoft Edge WebView2 런타임이 필요합니다.",
+      "next": "시작하기"
+    },
+    {
+      "kind": "directory",
+      "title": "설치 위치 선택",
+      "body": "현재 Windows 계정에만 몰쉘을 설치합니다."
+    },
+    {
+      "kind": "review",
+      "title": "설치 내용 확인",
+      "body": "시작 메뉴 바로가기와 moleshell:// 링크를 등록합니다.\n로그인 시 자동 시작은 앱 설정에서 켤 수 있습니다.",
+      "next": "설치"
+    },
+    {
+      "kind": "install",
+      "title": "몰쉘 설치 중",
+      "body": "터미널을 실행하는 데 필요한 파일을 준비하고 있습니다."
+    },
+    {
+      "kind": "finish",
+      "title": "몰쉘이 준비되었습니다",
+      "body": "시작 메뉴에서 {name}을 열어 보세요.\n\n창을 닫아도 세션은 계속 실행됩니다. 숨긴 탭을 보려면 작업 표시줄 알림 영역에서 몰쉘 아이콘을 누르세요.",
+      "next": "닫기"
+    }
+  ],
+  "modules": [
+    {
+      "id": "core",
+      "name": "MoleShell · Windows x64",
+      "description": "트레이 터미널과 .NET 런타임",
+      "kind": "local",
+      "path": ".inputs/publish",
+      "required": true,
+      "selected": true,
+      "target": ""
+    }
+  ],
+  "script": "hooks.js",
+  "shortcuts": [
+    { "location": "start_menu", "name": "MoleShell", "path": "MoleShell.exe" }
+  ],
+  "registry": [
+    {
+      "key": "Software\\Classes\\moleshell",
+      "name": "",
+      "value": "URL:MoleShell"
+    },
+    {
+      "key": "Software\\Classes\\moleshell",
+      "name": "URL Protocol",
+      "value": ""
+    },
+    {
+      "key": "Software\\Classes\\moleshell\\DefaultIcon",
+      "name": "",
+      "value": "\"{directory}\\MoleShell.exe\",0"
+    },
+    {
+      "key": "Software\\Classes\\moleshell\\shell\\open\\command",
+      "name": "",
+      "value": "\"{directory}\\MoleShell.exe\" \"%1\""
+    }
+  ],
+  "register_uninstaller": true,
+  "requirements": { "min_free_mb": 300, "tools": [] }
+}
