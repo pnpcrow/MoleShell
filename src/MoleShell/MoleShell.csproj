@@ -1,0 +1,26 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <RuntimeIdentifier>win-x64</RuntimeIdentifier>
+    <OutputType>WinExe</OutputType>
+    <UseWindowsForms>true</UseWindowsForms>
+    <ApplicationHighDpiMode>PerMonitorV2</ApplicationHighDpiMode>
+    <ApplicationIcon>../../assets/MoleShell.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <Version>0.1.0</Version>
+    <Company>pnpcrow</Company>
+    <Description>MoleShell · Windows 트레이 터미널</Description>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <AllowUnsafeBlocks>false</AllowUnsafeBlocks>
+    <SatelliteResourceLanguages>ko;en</SatelliteResourceLanguages>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Web.WebView2" Version="1.0.4402.50" />
+    <Content Include="wwwroot/**/*" CopyToOutputDirectory="PreserveNewest" />
+    <InternalsVisibleTo Include="DesktopSmoke" />
+  </ItemGroup>
+  <Target Name="CheckUi" BeforeTargets="PrepareForBuild" Condition="!Exists('wwwroot/app.js')">
+    <Error Text="Run npm ci and npm run build at the repository root before building MoleShell." />
+  </Target>
+</Project>

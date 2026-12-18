@@ -1,0 +1,8 @@
+<Project>
+  <!-- WebView2 includes both desktop controls. Only the WinForms control is used. -->
+  <Target Name="SkipUnusedWebViewWpf" BeforeTargets="ResolveAssemblyReferences">
+    <ItemGroup>
+      <Reference Remove="@(Reference)" Condition="'%(Reference.Filename)' == 'Microsoft.Web.WebView2.Wpf'" />
+    </ItemGroup>
+  </Target>
+</Project>
